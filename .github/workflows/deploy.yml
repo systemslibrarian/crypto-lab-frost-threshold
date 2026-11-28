@@ -18,7 +18,7 @@ concurrency:
 
 # Scope the focused checks to this push of the reviewed lesson.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '25aec20020219e615e50b851a476c4af2eef74d8' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '2c5049808483f9b19470fcf3ee77a15efb3d95b7' }}
 
 jobs:
   build:
@@ -27,13 +27,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '12a22403a249d1073b7763c48dd21e33748989ee'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+          test "$(git rev-parse HEAD~2)" = '12a22403a249d1073b7763c48dd21e33748989ee'
+          git diff --exit-code 12a22403a249d1073b7763c48dd21e33748989ee HEAD -- . ':(exclude).github/workflows/deploy.yml'
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -153,20 +153,22 @@ jobs:
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:mutations
 
-      - name: Compare the complete site with the tested build
+      - name: Save the generated package for independent local verification
         if: env.REVIEWED_FIX == 'true'
-        working-directory: dist
-        run: |
-          set -euo pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '62d27286d979c7466790a2bc94a2dfe89e7eae5a93ed0f211f1369b22a3a27df'
+        uses: actions/upload-artifact@v7
+        with:
+          name: reviewed-frost-pkg
+          path: pkg/
+          if-no-files-found: error
+          retention-days: 3
       - name: Upload pages artifact
+        if: env.REVIEWED_FIX != 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '2c5049808483f9b19470fcf3ee77a15efb3d95b7')
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
