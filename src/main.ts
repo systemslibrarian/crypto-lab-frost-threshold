@@ -158,9 +158,9 @@ const render = (): void => {
         <aside class="cl-hero-why" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
           <p class="cl-hero-why-text">
-            In FROST signing no single person ever holds the whole key, so one
-            compromised or coerced signer cannot forge a signature or lose the funds. The output is an ordinary
-            signature verifiers already accept — no special multisig support needed.
+            FROST lets a quorum sign without assembling the group private key. With a threshold
+            greater than one and independently held shares, a single share is insufficient.
+            This browser runs the dealer and holds all shares. The output uses standard Ed25519 verification.
           </p>
         </aside>
       </header>
@@ -504,7 +504,7 @@ const bindEvents = (): void => {
       const filteredShares = simulateFailure ? signatureShares.slice(0, Math.max(0, signatureShares.length - 1)) : signatureShares;
 
       // Aggregation only ever receives PUBLIC verifying shares — never the secret
-      // signing shares. The group private key is never reconstructed anywhere.
+      // signing shares. Aggregation does not reconstruct the group private key.
       const participantShares = state.value.selectedParticipants
         .map((id) => {
           const share = state.value.shares.find((s) => s.identifier === id);

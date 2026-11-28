@@ -14,17 +14,15 @@ export const renderRecap = (session: FrostSession): string => {
     ? `<p class="recap-live">
          You just produced a valid <strong>${threshold}-of-${numParticipants}</strong> signature with
          <strong>${signers}</strong> signers. It is a standard 64-byte Ed25519 signature
-         (<span class="mono">${escapeHtml(session.finalSignature ?? '')}</span>) and no step above
-         assembled the secret key. Note what that does and does not say: the protocol
-         never needs the whole key, and this page nevertheless holds every share,
-         because the dealer that split the key runs here. See the note below.
+         (<span class="mono">${escapeHtml(session.finalSignature ?? '')}</span>). The signing rounds and
+         aggregator used shares. This browser also ran the dealer and holds every share.
        </p>`
     : `<p class="muted">Run the full flow above to produce a live signature, then come back here.</p>`;
 
   const takeaways = [
     [
-      'The key is shared, never whole — in the protocol',
-      'Key generation splits one Ed25519 key into <em>n</em> shares using Verifiable Secret Sharing. In FROST no participant, and no aggregator, ever holds the full signing key. <strong>This page is not an example of that.</strong> Its dealer runs in your browser and hands every secret share to this one page, so the separation you see between participants is drawn here rather than enforced. A deployment gets that separation from distributed key generation, where no party ever sees another\'s share.'
+      'Signing and aggregation use shares',
+      'The RFC 9591 signing and aggregation steps do not reconstruct the group private key. In this lesson a trusted dealer generates the key and gives all shares to one page. A quorum holding enough shares can reconstruct the secret. Keeping those shares on separate devices is a deployment responsibility.'
     ],
     [
       'Any t signers suffice — no special roles',
@@ -35,8 +33,8 @@ export const renderRecap = (session: FrostSession): string => {
       'Round 2 produces partial signature shares (32-byte scalars). Alone they are useless; only aggregation yields a real signature.'
     ],
     [
-      'The output is indistinguishable from solo signing',
-      'Aggregation yields an ordinary 64-byte Ed25519 signature. Any standard verifier accepts it and cannot tell a group was involved.'
+      'The output uses the standard Ed25519 signature format',
+      'Aggregation yields a 64-byte signature checked by an Ed25519 verifier with the group public key and message. The signature has no signer list. Application records or signing transcripts can still identify participants.'
     ]
   ]
     .map(

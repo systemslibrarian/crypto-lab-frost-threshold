@@ -38,8 +38,8 @@ export const renderKeygenExhibit = (
         <span class="big-picture-label">THE PROBLEM FROST SOLVES</span>
         <p>
           One private key is a single point of failure — steal it once, coerce one holder once,
-          and it's over. FROST spreads that one key across a group so <strong>no one ever holds
-          it whole</strong>, yet any <em>t</em> of them can still jointly sign. The signature they
+          and it's over. FROST signing uses shares distributed to a group. Any <em>t</em> participants can jointly sign
+          without combining their private shares. Here the dealer and all shares are in one browser. The signature they
           produce is an ordinary Ed25519 signature the rest of the world already accepts.
         </p>
       </aside>

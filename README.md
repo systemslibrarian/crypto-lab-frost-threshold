@@ -72,7 +72,7 @@ No environment variables are required for local development.
 
 ## What It Teaches
 The demo walks the protocol end to end and proves five things with live values you generate yourself:
-- **The key is shared, never whole — as a property of the PROTOCOL, which is what this page demonstrates.** Key generation splits one Ed25519 key with Verifiable Secret Sharing. In FROST no participant, and crucially no aggregator, ever holds the full signing key: aggregation runs on *public verifying shares*, and the code enforces that secrets never reach it.
+- **Signing and aggregation use shares.** Key generation splits one Ed25519 key with Verifiable Secret Sharing. Normal FROST signing and aggregation do not reconstruct the group private key. A quorum with enough shares can reconstruct it.
 
   **What this page does not demonstrate is isolation, and it cannot.** `frost_keygen` is a trusted dealer running in your browser, and it returns every participant's secret share to the one page you are reading — see `KeygenOutput.shares` in `crate/src/keygen.rs`, where each share carries its `secret` as hex. That page therefore holds enough material to reconstruct the key at any moment, whatever the protocol says, and the only reason it does not is that it chooses not to. A real deployment has each share generated and held somewhere the others cannot reach, which is the point of distributed key generation (see Limitations).
 
