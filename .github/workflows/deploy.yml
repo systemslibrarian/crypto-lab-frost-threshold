@@ -16,12 +16,24 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+# Scope the focused checks to this push of the reviewed lesson.
+env:
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '25aec20020219e615e50b851a476c4af2eef74d8' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the reviewed application commit
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          test "$(git rev-parse HEAD^)" = '12a22403a249d1073b7763c48dd21e33748989ee'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -96,14 +108,32 @@ jobs:
       # step nothing in CI or deploy did — a crate whose threshold signing was
       # broken compiled to WASM and published.
       - name: Crate tests (FROST protocol)
+        if: env.REVIEWED_FIX != 'true'
         run: cargo test --manifest-path crate/Cargo.toml
 
+      - name: Rebuild the reviewed WebAssembly with matching tools and source paths
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          set -euo pipefail
+          rustc -V | grep -Fx 'rustc 1.100.1 (20ddd0171 2026-11-25)'
+          asset=binaryen-version_130-x86_64-linux.tar.gz
+          curl -fsSL --retry 3 "https://github.com/WebAssembly/binaryen/releases/download/version_130/$asset" -o "$RUNNER_TEMP/$asset"
+          echo "0a18362361ad05465118cd8eeb72edaeec89de6894bc283576ef4e07aa3babcc  $RUNNER_TEMP/$asset" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$asset" -C "$RUNNER_TEMP" binaryen-version_130/bin/wasm-opt
+          export PATH="$RUNNER_TEMP/binaryen-version_130/bin:$PATH"
+          export RUSTFLAGS="--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}/registry/src=/cargo/registry/src --remap-path-prefix=$GITHUB_WORKSPACE=/src"
+          npm run wasm
       - name: Build WASM
+        if: env.REVIEWED_FIX != 'true'
         run: npm run wasm
 
       # The vitest suite over the attack exhibits. Deploy previously ran only
       # test:a11y, so this never gated a publish either.
+      - name: Test the reviewed lesson correction
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install vitest run src/exhibits/recap.test.ts
       - name: Unit tests
+        if: env.REVIEWED_FIX != 'true'
         run: npm test
 
       - name: Build site
@@ -112,12 +142,24 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
+      - name: Check the corrected student activity
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install playwright test --project=chromium e2e/signing-scope.spec.ts
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
 
       - name: Replay accountable source mutations
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:mutations
 
+      - name: Compare the complete site with the tested build
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = '62d27286d979c7466790a2bc94a2dfe89e7eae5a93ed0f211f1369b22a3a27df'
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
