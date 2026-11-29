@@ -22,7 +22,7 @@ export const renderSubsetExhibit = (session: FrostSession): string => {
     })
     .join('');
 
-  const ready = session.selectedParticipants.length === session.config.threshold;
+  const ready = session.selectedParticipants.length >= session.config.threshold;
 
   return `
     <section class="exhibit">
@@ -39,7 +39,8 @@ export const renderSubsetExhibit = (session: FrostSession): string => {
       )}
 
       <p>
-        Selected: <strong>${session.selectedParticipants.length}</strong> / ${session.config.threshold}
+        Selected: <strong>${session.selectedParticipants.length}</strong>
+        <span class="muted">(minimum ${session.config.threshold})</span>
         ${session.shares.length === 0 ? '<span class="muted">— generate keys first</span>' : ''}
       </p>
 

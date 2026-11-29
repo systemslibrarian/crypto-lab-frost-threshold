@@ -20,8 +20,9 @@ export const renderAggregateExhibit = (
       <h2><span class="step-badge">5</span> Aggregation & Verification</h2>
       <p>
         The partial signatures are mathematically stitched back together into one final signature.
-        The result looks exactly like a normal single-person signature — nobody can tell a group
-        was involved. Any standard verifier will accept it.
+        It uses the same 64-byte encoding and verifier interface as a solo Ed25519 signature, and
+        those bytes contain no signer-set field. The page, coordinator, transport, and signing
+        transcript can still reveal participants; this exhibit does not prove a formal privacy game.
         <span class="muted">(RFC 9591 §5.3: z = z₁ + … + z_t → standard 64-byte Ed25519 Schnorr signature)</span>
       </p>
 
@@ -49,7 +50,7 @@ export const renderAggregateExhibit = (
                  count of signers never changes the signature's size.
                </p>
              </aside>
-             <p class="muted">This signature looks identical to one made by a single signer. No verifier can tell a group was involved.</p>`
+             <p class="muted">The signature bytes contain no signer list and use the ordinary Ed25519 verifier interface. Session metadata and transcripts are outside that statement.</p>`
           : ''
       }
     </section>

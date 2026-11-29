@@ -123,11 +123,11 @@ const getRound1For = (identifier: string) => {
   return out;
 };
 
-const render = (): void => {
+const render = (preferredFocusId?: string): void => {
   // Preserve keyboard focus (and text caret) across full re-renders. Without this,
   // every action would reset focus to <body>, breaking keyboard/screen-reader flow.
   const active = document.activeElement as HTMLElement | null;
-  const focusId = active && active.id ? active.id : null;
+  const focusId = preferredFocusId ?? (active && active.id ? active.id : null);
   let caret: { start: number; end: number } | null = null;
   if (active instanceof HTMLInputElement && active.type === 'text' && active.selectionStart !== null) {
     caret = { start: active.selectionStart, end: active.selectionEnd ?? active.selectionStart };
@@ -145,7 +145,7 @@ const render = (): void => {
           <p class="cl-hero-sub">t-of-n Threshold Schnorr &middot; Ed25519 &middot; RFC 9591</p>
           <p class="cl-hero-desc">
             Run FROST live in your browser: generate one shared group key, pick any
-            threshold subset, and watch its members jointly produce a single ordinary
+            threshold-or-larger subset, and watch its members jointly produce a single ordinary
             Ed25519 Schnorr signature over two rounds.
           </p>
           <div class="cl-hero-chips">
@@ -290,12 +290,12 @@ const bindEvents = (): void => {
       keygenError = error instanceof Error ? error.message : String(error);
     } finally {
       keygenBusy = false;
-      render();
+      render('generate-keys');
     }
   });
 
   // Shamir polynomial visual: toggle between showing t-1 shares (secret
-  // undetermined) and t shares (curve locks in, secret = f(0)).
+  // undetermined) and t shares (the polynomial locks in, secret = f(0)).
   document.querySelector<HTMLButtonElement>('#sp-toggle-under')?.addEventListener('click', () => {
     shamirRevealAll = false;
     render();
@@ -388,7 +388,7 @@ const bindEvents = (): void => {
       round1Error = error instanceof Error ? error.message : String(error);
     } finally {
       round1Busy = false;
-      render();
+      render('run-round1');
     }
   });
 
@@ -438,7 +438,7 @@ const bindEvents = (): void => {
       round2Error = error instanceof Error ? error.message : String(error);
     } finally {
       round2Busy = false;
-      render();
+      render('run-round2');
     }
   });
 
@@ -531,7 +531,7 @@ const bindEvents = (): void => {
       aggregateError = error instanceof Error ? error.message : String(error);
     } finally {
       aggregateBusy = false;
-      render();
+      render('run-aggregate');
     }
   });
 

@@ -33,13 +33,13 @@ export const renderRound1Exhibit = (
       <h2><span class="step-badge">3</span> Round 1 — Commitments</h2>
       <p>
         Each signer rolls secret random dice and then shares only a sealed promise of the result.
-        The secrets stay hidden; only the promises are published. These single-use values are
-        critical — reusing them would leak the private key.
+        The secrets stay hidden; only the promises are published. The complete hiding/binding
+        nonce pair is single-use; this lesson's live recovery attack reuses that pair across sessions.
         <span class="muted">(Nonce generation + elliptic-curve commitments; CSPRNG-backed)</span>
       </p>
 
       ${insight(
-        `<strong>Why nonces are single-use:</strong> a Schnorr signature is <span class="mono">s = r + e·x</span>, where <span class="mono">r</span> is the secret nonce and <span class="mono">x</span> is the key share. Sign two different messages with the <em>same</em> <span class="mono">r</span> and an attacker gets two equations with two unknowns — they solve for <span class="mono">x</span> and steal your share. That's why fresh CSPRNG nonces are drawn every Round 1, kept in memory only, and never displayed.`
+        `<strong>Why the nonce pair is single-use:</strong> a Schnorr response has the form <span class="mono">s = r + e·x</span>; in FROST, the effective <span class="mono">r</span> combines the hiding nonce with the binding-factor-weighted binding nonce. Reuse the complete pair across distinct signing sessions and the repeated unknowns let an attacker solve for the share. That's why a fresh CSPRNG pair is drawn every Round 1, kept in memory only, and never displayed. Partial-component reuse and presignature-capacity attacks require separate analyses and are not implemented here.`
       )}
 
       <details class="viz-details" open>

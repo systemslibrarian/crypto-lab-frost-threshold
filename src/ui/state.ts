@@ -135,11 +135,7 @@ export class FrostStateManager {
       selected.add(identifier);
     }
 
-    const next = Array.from(selected);
-    if (next.length > this.session.config.threshold) {
-      throw new Error('cannot select more than threshold participants');
-    }
-    this.session.selectedParticipants = next;
+    this.session.selectedParticipants = Array.from(selected);
 
     // Changing the signing set invalidates any signing already in progress. Round 1
     // nonces are generated for one specific attempt; reusing them with a different

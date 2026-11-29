@@ -18,14 +18,14 @@ const renderNonceReuse = (r: NonceReuseResult | null): string => {
       <p class="error" role="status" data-verdict="leaked">
         ⚠ GROUP KEY RECOVERED — it equals the real key exactly. A forged signature on
         “${escapeHtml(r.forgedMessage)}” was <strong>ACCEPTED by the real Ed25519 verifier</strong>.
-        Reusing Round-1 commitments across signing sessions is catastrophic.
+        Reusing the complete Round-1 hiding/binding nonce pair across signing sessions is catastrophic.
       </p>`;
   }
   return `${rows}
     <p class="verified" role="status" data-verdict="safe">
-      ✓ Fresh nonces each session: the 3×3 system yields the wrong key and the forged
+      ✓ A fresh hiding/binding nonce pair each session: the 3×3 system yields the wrong key and the forged
       signature is <strong>REJECTED</strong> by the real Ed25519 verifier. This is why
-      Round-1 nonces must never be reused.
+      complete Round-1 nonce pair must never be reused.
     </p>`;
 };
 
@@ -72,13 +72,13 @@ export const renderAttacksExhibit = (
     </p>
 
     <div class="attack-panel">
-      <h3>1 · Nonce reuse across signing attempts</h3>
+      <h3>1 · Complete Round-1 nonce-pair reuse across signing attempts</h3>
       <p>
-        Reuse the same Round-1 nonces across three signing sessions and each signer's secret drops out
+        Reuse the same complete hiding/binding nonce pair across three signing sessions and each signer's secret drops out
         of a 3×3 linear system; summed over the signing set that is the whole group key. Then a forged
         message is signed with it and handed to the real verifier.
       </p>
-      ${insight('FROST commits <em>two</em> nonces per signer specifically to make single-reuse harder; reuse the pair across sessions and the guarantee is gone. RFC 9591 §5.1 forbids reusing nonces across invocations of <span class="mono">sign</span>; §7.3, &ldquo;Nonce Reuse Attacks&rdquo;, is where the key-recovery attack is described.')}
+      ${insight('This executable attack reuses the <em>complete hiding/binding nonce pair</em>. RFC 9591 §5.1 defines that pair and forbids reusing it across invocations of <span class="mono">sign</span>; §7.3 describes key recovery. Reusing only one component, or amortizing presignatures across several messages, is a different analysis. This lab does not implement the published (k+1)-for-k message-capacity construction or its extended-ROS attack.')}
       <div class="attack-actions">
         <button id="attack-nonce-reuse" ${nonceBusy ? 'disabled' : ''}>Reuse nonces &rarr; recover key &rarr; forge</button>
         <button id="attack-nonce-control" class="secondary" ${nonceBusy ? 'disabled' : ''}>Control: fresh nonces (safe)</button>

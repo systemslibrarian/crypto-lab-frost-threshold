@@ -468,7 +468,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await s('shamir plot — t points revealed (secret locked in)');
 
   await page.locator('#sp-toggle-under').click();
-  await expect(page.locator('.sp-secret-unknown')).toHaveCount(1);
+  // Three honest candidate secrets are drawn from the 97 finite-field
+  // polynomials that fit the t-1 shown shares.
+  await expect(page.locator('.sp-secret-unknown')).toHaveCount(3);
   await s('shamir plot — t-1 points (secret undetermined)');
 
   // --- Disclosures: closed is a state too -----------------------------------
@@ -517,13 +519,15 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(signers.nth(0)).toHaveAttribute('aria-pressed', 'true');
   await s('3 of 3 signers selected — threshold met');
 
-  // Over-threshold is a guarded error path, not a no-op.
+  // RFC 9591 allows any signing set of at least the threshold. Exercise the
+  // larger-quorum state, then return to exactly t so withholding one share below
+  // still drives the intended aggregation-failure state later in this audit.
   await signers.nth(3).click();
-  await expect(page.locator('.error[role="alert"]').first()).toBeVisible();
-  await s('over-threshold selection rejected — error');
-  // Clear the error by re-rendering a valid selection.
-  await signers.nth(0).click();
-  await signers.nth(0).click();
+  await expect(signers.nth(3)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#proceed-round1')).toBeEnabled();
+  await s('4 signers selected — larger than the 3-signer minimum');
+  await signers.nth(3).click();
+  await expect(signers.nth(3)).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#proceed-round1')).toBeEnabled();
 
   await page.locator('#proceed-round1').click();

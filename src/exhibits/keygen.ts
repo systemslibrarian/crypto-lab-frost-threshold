@@ -59,10 +59,10 @@ export const renderKeygenExhibit = (
       <details class="viz-details" open>
         <summary>See the threshold property — the secret polynomial</summary>
         <p class="viz-lead">
-          Below is a small, illustrative degree-(t−1) polynomial over a toy field
+          Below is a small, illustrative polynomial of degree at most (t−1) over a toy field
           <span class="mono">(p = 97)</span>. Each participant's share is one point on it.
           Toggle how many points are revealed and watch what happens to the secret at x = 0.
-          <span class="muted">(Illustrative geometry only; the real shares are 256-bit scalars over the Ed25519 field.)</span>
+          <span class="muted">(The lines connect discrete finite-field evaluations for readability; the real shares are scalars over the Ed25519 field.)</span>
         </p>
         ${renderShamirPlot(session, shamirRevealAll)}
       </details>

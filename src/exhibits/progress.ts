@@ -15,7 +15,7 @@ interface PhaseInfo {
 export const derivePhases = (session: FrostSession): PhaseInfo[] => {
   const selected = session.selectedParticipants;
   const keysDone = session.groupPublicKey !== '';
-  const selectDone = keysDone && selected.length === session.config.threshold;
+  const selectDone = keysDone && selected.length >= session.config.threshold;
   const round1Done =
     selectDone && selected.every((id) => session.round1Output[id] !== undefined);
   const round2Done =

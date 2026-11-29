@@ -54,10 +54,38 @@ test('the binding card and the nonce insight name the right paper and RFC sectio
   // RFC 9591 puts the MUST NOT in §5.1 ("Round One - Commitment") and the attack
   // in §7.3 ("Nonce Reuse Attacks"). §6.1 is the FROST(Ed25519, SHA-512)
   // ciphersuite, which is why it is cited for the binding transcript instead.
-  const reuse = page.locator('.attack-panel', { hasText: 'Nonce reuse across signing attempts' });
-  await expect(reuse).toContainText('RFC 9591 §5.1 forbids reusing nonces');
+  const reuse = page.locator('.attack-panel', { hasText: 'Complete Round-1 nonce-pair reuse' });
+  await expect(reuse).toContainText('RFC 9591 §5.1 defines that pair and forbids reusing it');
   await expect(reuse).toContainText('§7.3');
+  await expect(reuse).toContainText('Reusing only one component');
+  await expect(reuse).toContainText('does not implement the published (k+1)-for-k');
   await expect(reuse).not.toContainText('§6.1 forbids');
+});
+
+test('a 4-of-5 signing set works and completed actions retain keyboard focus', async ({ page }) => {
+  await page.goto('.');
+
+  await page.locator('#generate-keys').click();
+  await expect(page.locator('.participant')).toHaveCount(5, { timeout: 20_000 });
+  await expect(page.locator('#generate-keys')).toBeFocused();
+
+  for (const index of [0, 1, 2, 3]) {
+    await page.locator('.participant').nth(index).click();
+  }
+  await expect(page.getByText('minimum 3')).toBeVisible();
+
+  await page.locator('#run-round1').click();
+  await expect(page.locator('.progress-step.is-done')).toHaveCount(3, { timeout: 20_000 });
+  await expect(page.locator('#run-round1')).toBeFocused();
+
+  await page.locator('#run-round2').click();
+  await expect(page.locator('.progress-step.is-done')).toHaveCount(4, { timeout: 20_000 });
+  await expect(page.locator('#run-round2')).toBeFocused();
+
+  await page.locator('#run-aggregate').click();
+  await expect(page.getByText('Valid Ed25519 Schnorr Signature')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('#run-aggregate')).toBeFocused();
+  await expect(page.locator('.recap-live')).toContainText('with 4 signers');
 });
 
 for (const width of [1366, 390]) {

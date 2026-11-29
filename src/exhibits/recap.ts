@@ -25,8 +25,8 @@ export const renderRecap = (session: FrostSession): string => {
       'The RFC 9591 signing and aggregation steps do not reconstruct the group private key. In this lesson a trusted dealer generates the key and gives all shares to one page. A quorum holding enough shares can reconstruct the secret. Keeping those shares on separate devices is a deployment responsibility.'
     ],
     [
-      'Any t signers suffice — no special roles',
-      'A threshold (<em>t</em>) of the participants can sign. Which ones is irrelevant; there are no designated or privileged signers.'
+      'Any set of at least t signers can participate — no special roles',
+      'Any participating set from <em>t</em> through <em>n</em> can sign. Which eligible participants take part is irrelevant; there are no designated or privileged signers.'
     ],
     [
       'A share is not a signature',

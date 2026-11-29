@@ -4,8 +4,9 @@ import type { FrostSession } from '../ui/state';
  * A tiny, honest illustration of Shamir's threshold property — the foundation of
  * FROST key generation. We plot a degree (t-1) polynomial over a small prime
  * field and mark each participant's share as a point (i, f(i)). The learner can
- * toggle between showing t-1 points (under threshold: infinitely many curves fit,
- * so the secret f(0) is undetermined) and t points (curve locks in: f(0) = key).
+ * toggle between showing t-1 points (under threshold: p polynomials within the
+ * degree bound fit, so the secret f(0) is undetermined) and t points (the
+ * polynomial locks in: f(0) = key).
  *
  * This is a VISUAL of the same math the real WASM keygen performs; it is not the
  * live keygen output (those shares are 32-byte scalars over the 2^252-ish Ed25519
@@ -15,7 +16,7 @@ import type { FrostSession } from '../ui/state';
  */
 
 // A small prime field so points fit on a readable axis. Purely illustrative.
-const FIELD_P = 97;
+export const SHAMIR_FIELD_P = 97;
 
 // A fixed illustrative polynomial per (t): constant term = "the secret", higher
 // coefficients are arbitrary-but-fixed so the picture is stable across renders.
@@ -31,12 +32,48 @@ const COEFFS_BY_T: Record<number, number[]> = {
 
 const SECRET = 55; // constant term of every illustrative polynomial above
 
-const evalPoly = (coeffs: number[], x: number): number => {
+const mod = (value: number): number =>
+  ((value % SHAMIR_FIELD_P) + SHAMIR_FIELD_P) % SHAMIR_FIELD_P;
+
+export const evalToyPolynomial = (coeffs: number[], x: number): number => {
   let acc = 0;
   for (let i = coeffs.length - 1; i >= 0; i -= 1) {
-    acc = (acc * x + (coeffs[i] ?? 0)) % FIELD_P;
+    acc = mod(acc * x + (coeffs[i] ?? 0));
   }
-  return ((acc % FIELD_P) + FIELD_P) % FIELD_P;
+  return acc;
+};
+
+const multiplyByLinearFactor = (coeffs: number[], root: number): number[] => {
+  const product = Array<number>(coeffs.length + 1).fill(0);
+  coeffs.forEach((coefficient, index) => {
+    product[index] = mod((product[index] ?? 0) - root * coefficient);
+    product[index + 1] = mod((product[index + 1] ?? 0) + coefficient);
+  });
+  return product;
+};
+
+/**
+ * If f is one polynomial through the shown x coordinates, then
+ * f_a(x) = f(x) + a * product(x - x_i) is another for every a in F_p.
+ * The vanishing product is zero at every shown x_i but non-zero at x=0,
+ * because participant identifiers are non-zero. Thus all p choices fit the
+ * shown shares and give p different candidate secrets.
+ */
+export const ghostPolynomialsForShownPoints = (
+  coeffs: number[],
+  shownXs: number[],
+  scales: number[] = [0, 1, 2],
+): number[][] => {
+  const vanishing = shownXs.reduce(
+    (current, x) => multiplyByLinearFactor(current, mod(x)),
+    [1],
+  );
+  return scales.map((scale) => {
+    const length = Math.max(coeffs.length, vanishing.length);
+    return Array.from({ length }, (_, index) =>
+      mod((coeffs[index] ?? 0) + scale * (vanishing[index] ?? 0)),
+    );
+  });
 };
 
 // Plot geometry
@@ -47,30 +84,17 @@ const PAD_R = 16;
 const PAD_T = 16;
 const PAD_B = 34;
 const X_MAX = 8; // show x from 0..8 (participant ids are 1..n<=7)
-const Y_MAX = FIELD_P; // 0..96
+const Y_MAX = SHAMIR_FIELD_P; // 0..96
 
 const sx = (x: number): number => PAD_L + (x / X_MAX) * (W - PAD_L - PAD_R);
 const sy = (y: number): number => H - PAD_B - (y / Y_MAX) * (H - PAD_T - PAD_B);
 
-/**
- * Draw a smooth polyline for the real polynomial curve (only shown when the
- * curve is "locked in" — i.e. t points are revealed).
- */
-const curvePath = (coeffs: number[]): string => {
-  const pts: string[] = [];
-  for (let i = 0; i <= 200; i += 1) {
-    const x = (i / 200) * X_MAX;
-    // Evaluate over the reals (not mod p) for a continuous illustrative curve,
-    // scaled to the same visual range. Modular points still sit near it.
-    let y = 0;
-    for (let k = coeffs.length - 1; k >= 0; k -= 1) {
-      y = y * x + (coeffs[k] ?? 0);
-    }
-    // Clamp into view so a steep toy curve doesn't shoot off-canvas.
-    const yc = Math.max(0, Math.min(Y_MAX, y));
-    pts.push(`${sx(x).toFixed(1)},${sy(yc).toFixed(1)}`);
-  }
-  return `M ${pts.join(' L ')}`;
+/** Draw the discrete F_97 evaluations; connecting segments are only a visual guide. */
+const fieldTracePath = (coeffs: number[]): string => {
+  const points = Array.from({ length: X_MAX + 1 }, (_, x) =>
+    `${sx(x).toFixed(1)},${sy(evalToyPolynomial(coeffs, x)).toFixed(1)}`,
+  );
+  return `M ${points.join(' L ')}`;
 };
 
 export const renderShamirPlot = (session: FrostSession, revealAll: boolean): string => {
@@ -81,7 +105,7 @@ export const renderShamirPlot = (session: FrostSession, revealAll: boolean): str
   // Participant share points: (i, f(i) mod p) for i = 1..n.
   const allPoints = Array.from({ length: n }, (_, idx) => {
     const x = idx + 1;
-    return { x, y: evalPoly(coeffs, x) };
+    return { x, y: evalToyPolynomial(coeffs, x) };
   });
 
   // Under threshold we deliberately reveal only t-1 of the points.
@@ -110,32 +134,34 @@ export const renderShamirPlot = (session: FrostSession, revealAll: boolean): str
     .map((p) => `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="4" class="sp-pt-hidden" />`)
     .join('');
 
-  // The secret marker at x=0. Solid + labelled only when the curve is locked in.
+  const underThresholdPolynomials = revealAll
+    ? []
+    : ghostPolynomialsForShownPoints(coeffs, shown.map((point) => point.x));
+
+  // The secret marker at x=0. Under threshold, display several honest candidates.
   const secretMarker = revealAll
     ? `<circle cx="${sx(0)}" cy="${sy(SECRET)}" r="6" class="sp-secret-locked" />
        <text x="${sx(0) + 8}" y="${sy(SECRET) - 8}" class="sp-secret-lbl">f(0) = key</text>`
-    : `<circle cx="${sx(0)}" cy="${sy(SECRET)}" r="6" class="sp-secret-unknown" />
-       <text x="${sx(0) + 8}" y="${sy(SECRET) - 8}" class="sp-secret-lbl sp-secret-lbl-q">f(0) = ?</text>`;
+    : `${underThresholdPolynomials
+        .map((candidate) => {
+          const secret = evalToyPolynomial(candidate, 0);
+          return `<circle cx="${sx(0)}" cy="${sy(secret)}" r="5" class="sp-secret-unknown" />`;
+        })
+        .join('')}
+       <text x="${sx(0) + 8}" y="${PAD_T + 12}" class="sp-secret-lbl sp-secret-lbl-q">possible f(0) values</text>`;
 
-  // When under threshold, draw several ghost curves that ALL pass through the
+  // When under threshold, draw several ghost traces that ALL pass through the
   // shown points but disagree at x=0 — the visual proof that fewer than t points
   // leave the secret undetermined.
   const ghostCurves = !revealAll
-    ? [
-        { c: coeffs.map((v, i) => (i === 0 ? 20 : v)), cls: 'sp-ghost' },
-        { c: coeffs.map((v, i) => (i === 0 ? 78 : v)), cls: 'sp-ghost' },
-        { c: coeffs, cls: 'sp-ghost' }
-      ]
-        // Re-fit each ghost so it still hits the shown points: we cheat visually by
-        // only varying the constant term and letting the shown low-index points
-        // anchor the eye. Honest enough for the intuition; the label says "many fit".
-        .map((g) => `<path d="${curvePath(g.c)}" class="${g.cls}" fill="none" />`)
+    ? underThresholdPolynomials
+        .map((candidate) => `<path d="${fieldTracePath(candidate)}" class="sp-ghost" fill="none" />`)
         .join('')
-    : `<path d="${curvePath(coeffs)}" class="sp-curve" fill="none" />`;
+    : `<path d="${fieldTracePath(coeffs)}" class="sp-curve" fill="none" />`;
 
   const caption = revealAll
-    ? `<strong>t points → the curve locks in.</strong> With <em>t = ${t}</em> shares, exactly one degree-${t - 1} polynomial fits. Extend it to x = 0 and you recover the constant term — the group secret. That is why <em>any</em> t signers are enough.`
-    : `<strong>t − 1 points → nothing leaks.</strong> With only <em>${t - 1}</em> of the <em>${t}</em> needed shares, infinitely many degree-${t - 1} curves pass through them, each hitting a different f(0). The secret at x = 0 is <em>undetermined</em> — fewer than t shares reveal nothing.`;
+    ? `<strong>t points → the polynomial locks in.</strong> With <em>t = ${t}</em> shares, exactly one polynomial of degree at most ${t - 1} fits. Evaluate it at x = 0 and you recover the constant term — the group secret. That is why <em>any</em> t shares are enough to reconstruct. The connected segments are only a visual guide between discrete F<sub>97</sub> evaluations.`
+    : `<strong>t − 1 points → nothing leaks.</strong> Over this finite field, exactly <em>${SHAMIR_FIELD_P}</em> polynomials of degree at most ${t - 1} fit these <em>${t - 1}</em> points, one for each possible f(0); the three traces are examples. The secret is <em>undetermined</em>. Lines only connect discrete F<sub>97</sub> evaluations for readability; they are not real-number polynomial geometry.`;
 
   return `
     <div class="shamir-plot">
@@ -160,8 +186,8 @@ export const renderShamirPlot = (session: FrostSession, revealAll: boolean): str
           role="img"
           aria-label="${
             revealAll
-              ? `Plot of a degree ${t - 1} polynomial with ${shownCount} share points marked; one curve fits and its value at x equals zero is the recovered secret key.`
-              : `Plot with ${shownCount} share points marked and several different curves passing through them, each reaching a different value at x equals zero, so the secret is undetermined.`
+              ? `Discrete finite-field trace of a polynomial of degree at most ${t - 1} with ${shownCount} share points marked; one polynomial fits and its value at x equals zero is the recovered secret key.`
+              : `Discrete finite-field traces with ${shownCount} share points marked; several different fitting polynomials reach different values at x equals zero, so the secret is undetermined.`
           }"
         >
           <line x1="${sx(0)}" y1="${PAD_T}" x2="${sx(0)}" y2="${H - PAD_B}" class="sp-axis" />

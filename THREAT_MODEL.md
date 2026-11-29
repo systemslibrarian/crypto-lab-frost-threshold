@@ -10,7 +10,7 @@
 - Signature shares alone are not full signatures.
 - Aggregated output verifies as standard Ed25519 signature bytes (cross-checked in tests against the independent `ed25519-dalek` verifier).
 - Different valid subsets can produce different but valid signatures.
-- The group private key is never reconstructed — not by any participant and not by the aggregator. Aggregation consumes only public verifying shares; the code enforces this at the API boundary.
+- The normal RFC 9591 signing and aggregation path does not reconstruct the group private key; aggregation consumes only public verifying shares. This statement excludes trusted-dealer setup, this single browser page holding at least `t` shares, and the deliberate nonce-pair-reuse exhibit that recovers the exact group secret. Adaptive security is a separate property and is not proved by this demo.
 
 ## What This Demo Does Not Prove
 - Production readiness under hostile endpoint compromise.
@@ -28,8 +28,8 @@ How DKG addresses this:
 - Participants jointly produce shares without a single party learning full signing key.
 
 ## Nonce Reuse Catastrophe
-Nonce reuse in Schnorr/FROST leaks long-term key material.
-- Reusing hiding/binding nonces across signatures can reveal share secrets.
+Complete nonce-pair reuse in the live Schnorr/FROST experiment leaks long-term key material.
+- Reusing a signer's complete hiding/binding nonce pair across the demonstrated sessions reveals share secrets. Partial-component reuse and multi-message presignature capacity are separate analyses not implemented here.
 - Demo mitigations:
   - Fresh nonces generated each Round 1 call with CSPRNG (`getrandom`/Web Crypto)
   - Nonces stored in-memory only
