@@ -116,6 +116,8 @@ DOI metadata was checked on 13 December 2026. The page, Challenge card, and this
 
 Use Node24 and run `npm ci`, `cargo test --manifest-path crate/Cargo.toml`, and `npm run wasm` before TypeScript checks or the site build. The generated `pkg` module is a prerequisite; a missing module is not a failing protocol test. Tailwind4 styling requires Safari16.4+, Chrome111+ or Firefox128+.
 
+For the Challenge rollout, the verified local totals are 39 Vitest tests, 2 publication-control tests, 8 Python-kit tests, 10 Rust tests, and 25 production-browser tests. The 14 Challenge mutations and the pre-existing 8 accountable-threshold mutations were all killed and restored. The current initial HTML + entry JavaScript + CSS is 319,650 bytes raw / 100,705 bytes at gzip level 9, an increase of 103,673 raw / 30,353 gzip bytes from the recorded pre-Challenge baseline. The lazy runtime chunk plus self-hosted Pyodide assets total 13,437,874 raw / 6,308,554 gzip bytes and are not requested until first Run; the separately requested Python-kit ZIP is 21,563 bytes. These are measured build artifacts, not claims of zero overhead.
+
 `npm run deploy` requests the existing gated `deploy.yml` workflow for remote `main`; it does not upload local files. A queued request is not proof of deployment. Confirm the workflow and public site separately. The main Rust/WASM implementation is unchanged by the exhibit and CSS repairs; this build does not establish reproducibility of a previously distributed WASM binary.
 
 ## Adaptive-corruption research context
