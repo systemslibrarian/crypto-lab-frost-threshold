@@ -31,6 +31,8 @@ import {
 } from './exhibits/attacks';
 import { FrostStateManager, type ParticipantShare } from './ui/state';
 import { wasmAggregate, wasmKeygen, wasmRound1Commit, wasmRound2Sign } from './wasm';
+import { readingSectionMarkup } from './reading';
+import { mountFrostShareRecoveryChallenge } from './student-challenge';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) {
@@ -139,6 +141,7 @@ const render = (preferredFocusId?: string): void => {
 
   app.innerHTML = `
     <main class="shell" id="main-content" tabindex="-1">
+      <a class="skip-link" href="#main-content">Skip to main content</a>
       <header class="cl-hero">
         <div class="cl-hero-main">
           <h1 class="cl-hero-title">FROST</h1>
@@ -164,6 +167,10 @@ const render = (preferredFocusId?: string): void => {
           </p>
         </aside>
       </header>
+
+      <p class="challenge-callout">
+        <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+      </p>
 
       ${renderProgress(state.value)}
       ${renderKeygenExhibit(state.value, keygenBusy, keygenError, shamirRevealAll)}
@@ -602,3 +609,17 @@ const bindEvents = (): void => {
 };
 
 render();
+
+const challengePanel = document.querySelector<HTMLElement>('#challenge');
+const readingPanel = document.querySelector<HTMLElement>('#lecture-reading');
+if (!challengePanel || !readingPanel) throw new Error('Missing Challenge or Further reading mount.');
+mountFrostShareRecoveryChallenge(challengePanel);
+readingPanel.innerHTML = readingSectionMarkup();
+
+const canonicalizeChallengeHash = (): void => {
+  if (window.location.hash !== '#student-adversary' && window.location.hash !== '#attack-challenge') return;
+  history.replaceState(null, '', `${window.location.pathname}${window.location.search}#challenge`);
+  document.querySelector<HTMLElement>('#challenge')?.scrollIntoView();
+};
+canonicalizeChallengeHash();
+window.addEventListener('hashchange', canonicalizeChallengeHash);

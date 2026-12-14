@@ -63,7 +63,7 @@ export const renderAttacksExhibit = (
   nonceBusy: boolean,
   bindingBusy: boolean,
 ): string => `
-  <section class="exhibit attacks">
+  <section class="exhibit attacks" id="attacks">
     <h2><span class="step-badge" aria-hidden="true">⚔</span> Nonce attack and binding consistency</h2>
     <p>
       These separate TypeScript experiments use a small <strong>2-of-3 group</strong> built in your
@@ -78,7 +78,7 @@ export const renderAttacksExhibit = (
         of a 3×3 linear system; summed over the signing set that is the whole group key. Then a forged
         message is signed with it and handed to the real verifier.
       </p>
-      ${insight('This executable attack reuses the <em>complete hiding/binding nonce pair</em>. RFC 9591 §5.1 defines that pair and forbids reusing it across invocations of <span class="mono">sign</span>; §7.3 describes key recovery. Reusing only one component, or amortizing presignatures across several messages, is a different analysis. This lab does not implement the published (k+1)-for-k message-capacity construction or its extended-ROS attack.')}
+      ${insight('This executable attack reuses the <em>complete hiding/binding nonce pair</em>. RFC 9591 §5.1 defines that pair and forbids reusing it across invocations of <span class="mono">sign</span>; §7.3 describes key recovery. Reusing only one component, or amortizing presignatures across several messages, is a different analysis. The current 2 November 2026 ePrint 2026/563 record marks its proposed (k+1)-for-k message-capacity construction forgeable and says a fix is planned. This lab implements neither that proposal nor its attack.')}
       <div class="attack-actions">
         <button id="attack-nonce-reuse" ${nonceBusy ? 'disabled' : ''}>Reuse nonces &rarr; recover key &rarr; forge</button>
         <button id="attack-nonce-control" class="secondary" ${nonceBusy ? 'disabled' : ''}>Control: fresh nonces (safe)</button>

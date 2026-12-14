@@ -4,6 +4,8 @@ pkg/
 .notes/
 crate/target/
 *.tsbuildinfo
+__pycache__/
+*.py[cod]
 scripts/shot-*.png
 /test-results/
 /playwright-report/

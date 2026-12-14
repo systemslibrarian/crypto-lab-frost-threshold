@@ -21,7 +21,7 @@ export const renderRound2Exhibit = (
     .join('');
 
   return `
-    <section class="exhibit">
+    <section class="exhibit" id="round2">
       <h2><span class="step-badge">4</span> Round 2 — Signature Shares</h2>
       <p>
         Each signer now combines their secret piece, their dice roll, the message, and everyone's

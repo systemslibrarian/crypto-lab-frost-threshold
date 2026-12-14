@@ -1,7 +1,26 @@
-import { defineConfig } from 'vite';
+import { defineConfig, configDefaults } from 'vitest/config';
+import pyodideAssets from 'crypto-lab-hidden-bit/vite-pyodide';
+import pythonKit from 'crypto-lab-hidden-bit/vite-python-kit';
 
 export default defineConfig({
   base: '/crypto-lab-frost-threshold/',
+  plugins: [
+    pyodideAssets(),
+    pythonKit({
+      directory: 'python',
+      fileName: 'frost-threshold-python-kit.zip',
+      prefix: 'frost-threshold-python-kit',
+    }),
+  ],
+  worker: { format: 'es' },
+  build: {
+    target: 'es2022',
+    sourcemap: true,
+  },
+  test: {
+    include: ['src/**/*.test.ts'],
+    exclude: [...configDefaults.exclude, 'e2e/**'],
+  },
   // Pin the preview port. Without this, `vite preview` binds its default 4173 —
   // a port a dozen labs in this fleet shared — so this lab could squat on a
   // sibling's harness. It also matches the BASE_URL fallback in

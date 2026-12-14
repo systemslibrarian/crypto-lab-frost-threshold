@@ -2099,3 +2099,89 @@ html[data-theme='light'] .ats-size-table td {
 		font-size: 0.78rem;
 	}
 }
+
+/* Stable mounts outside #app survive the FROST walkthrough's full re-renders. */
+.challenge-shell,
+.reading-shell {
+	width: min(1100px, 92vw);
+	margin: 0 auto 1.25rem;
+}
+
+/* The host's surface tokens are translucent light-theme layers. Map the
+   shared workspace to opaque dark tokens so its controls and small ledger
+   labels retain their audited contrast on this dark-only page. */
+#challenge.student-workspace {
+	--student-bg: #0f172a;
+	--student-bg-raised: #111827;
+	--student-surface: #172033;
+	--student-surface-2: #1e293b;
+	--student-surface-3: #263449;
+	--student-border: #64748b;
+	--student-border-strong: #94a3b8;
+	--student-text: #f8fafc;
+	--student-text-dim: #e2e8f0;
+	--student-text-muted: #cbd5e1;
+	--student-accent: #67e8f9;
+	--student-accent-hover: #a5f3fc;
+	--student-accent-ink: #083344;
+}
+
+#challenge.student-workspace .action-btn.primary {
+	background: #67e8f9;
+	color: #083344;
+	box-shadow: none;
+}
+
+#challenge.student-workspace .action-btn.primary:hover {
+	background: #a5f3fc;
+}
+
+#challenge.student-workspace .action-btn::after {
+	display: none;
+}
+
+.challenge-callout {
+	margin: 0;
+	padding: 0.9rem 1rem;
+	border: 1px solid rgba(99, 102, 241, 0.55);
+	border-radius: 12px;
+	background: rgba(99, 102, 241, 0.13);
+}
+
+.challenge-callout a,
+.reading-shell a {
+	color: #a5f3fc;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.reading-shell {
+	color: #e2e8f0;
+	padding: 1.25rem;
+	border: 1px solid rgba(148, 163, 184, 0.32);
+	border-radius: 16px;
+	background: rgba(15, 23, 42, 0.82);
+}
+
+.reading-shell h2 {
+	margin-top: 0;
+}
+
+.reading-list {
+	display: grid;
+	gap: 0.9rem;
+	padding-left: 1.35rem;
+}
+
+.reading-refs {
+	display: block;
+	color: #a5b4fc;
+	font-weight: 700;
+}
+
+.reading-why {
+	margin: 0.35rem 0 0;
+	color: #cbd5e1;
+	line-height: 1.55;
+}

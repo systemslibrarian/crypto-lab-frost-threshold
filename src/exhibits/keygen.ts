@@ -33,7 +33,7 @@ export const renderKeygenExhibit = (
     .join('');
 
   return `
-    <section class="exhibit">
+    <section class="exhibit" id="keygen">
       <aside class="big-picture" role="note">
         <span class="big-picture-label">THE PROBLEM FROST SOLVES</span>
         <p>

@@ -58,7 +58,8 @@ test('the binding card and the nonce insight name the right paper and RFC sectio
   await expect(reuse).toContainText('RFC 9591 §5.1 defines that pair and forbids reusing it');
   await expect(reuse).toContainText('§7.3');
   await expect(reuse).toContainText('Reusing only one component');
-  await expect(reuse).toContainText('does not implement the published (k+1)-for-k');
+  await expect(reuse).toContainText('marks its proposed (k+1)-for-k message-capacity construction forgeable');
+  await expect(reuse).toContainText('fix is planned');
   await expect(reuse).not.toContainText('§6.1 forbids');
 });
 

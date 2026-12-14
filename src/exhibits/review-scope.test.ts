@@ -18,6 +18,8 @@ describe('student-accuracy review boundaries', () => {
     expect(html).toContain('complete hiding/binding nonce pair');
     expect(html).toContain('Reusing only one component');
     expect(html).toContain('(k+1)-for-k message-capacity construction');
+    expect(html).toContain('marks its proposed (k+1)-for-k message-capacity construction forgeable');
+    expect(html).toContain('fix is planned');
   });
 
   it('qualifies the normal-path non-reconstruction claim', () => {

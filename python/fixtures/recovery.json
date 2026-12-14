@@ -1,0 +1,30 @@
+{
+  "target_index": 1,
+  "entropy_scalars": [
+    "11", "12", "13", "14", "15", "16", "17", "18", "19",
+    "20", "21", "22", "23", "24", "25", "26", "27"
+  ],
+  "expected": {
+    "target_id": 2,
+    "signing_set": [2, 3, 4],
+    "share": "87",
+    "verification_share": "eaf2147503674c4d7bfa0adbd66958aa3a2c78fd9cafe8fb34d2c19c744da296",
+    "sessions": [
+      {
+        "rho": "ade0d194def638e1775efd558df8dd1c1687fa39c29261fa21380f78729aee04",
+        "challenge": "f203caf1000bbb0a8e5f01e324c605176e4a7cadc3d7588f6fa716d4f6aa9f02",
+        "response": "53b4cb0fb30f441d4d3d989f39bf634cbfae1d25618edff677b3157f01a88d03"
+      },
+      {
+        "rho": "eb63b2064b2314216f3780ea7d6f2ed6d9c9b83fdaa7cbe7028189bcc44e5e06",
+        "challenge": "f669854c28c316afabad70da5653781456c12403543bef662131024f42df610b",
+        "response": "6ad27886be0f8441ee679f289c7eb48d2a0dc62418cfbd7847bd8626bcda1705"
+      },
+      {
+        "rho": "67903f3e80b9f4913d10064d757479d0f19936638e41a3f6f7958425421b4d0e",
+        "challenge": "42b681e744bb24466f11298a5238c233f24c421345630c716e2935eff3160f00",
+        "response": "c8adcf4178ea286bf14f96ae2107148807eb63153142d3f6b9442bf545664905"
+      }
+    ]
+  }
+}

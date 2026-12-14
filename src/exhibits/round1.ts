@@ -29,7 +29,7 @@ export const renderRound1Exhibit = (
     .join('');
 
   return `
-    <section class="exhibit">
+    <section class="exhibit" id="round1">
       <h2><span class="step-badge">3</span> Round 1 — Commitments</h2>
       <p>
         Each signer rolls secret random dice and then shares only a sealed promise of the result.

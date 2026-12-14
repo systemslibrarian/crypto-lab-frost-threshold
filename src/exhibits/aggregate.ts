@@ -16,7 +16,7 @@ export const renderAggregateExhibit = (
     : '<p class="muted">No aggregated signature yet.</p>';
 
   return `
-    <section class="exhibit">
+    <section class="exhibit" id="aggregate">
       <h2><span class="step-badge">5</span> Aggregation & Verification</h2>
       <p>
         The partial signatures are mathematically stitched back together into one final signature.

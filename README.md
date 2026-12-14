@@ -1,7 +1,7 @@
 # crypto-lab-frost-threshold
 
 ## What It Is
-This demo implements FROST RFC 9591 threshold signing over Ed25519 with Schnorr-style signature shares, using Rust compiled to WASM in the browser. It walks through trusted-dealer key generation, Round 1 nonce commitments, Round 2 signature shares, and final aggregation into a standard Ed25519 signature. During normal signing and aggregation, a threshold of shareholders produces a signature without reconstructing the group private key. The trusted dealer used in this lab handles the full secret during setup. A threshold of cooperating shareholders could reconstruct it outside the signing protocol. Beside that signer-set-private FROST result, Exhibit 7 implements [Boneh–Shoup accountable threshold BLS](https://toc.cryptobook.us/book.pdf): a proof-of-possession-registered signer bitmap and one BLS12-381 aggregate signature let the verifier recover and check the exact signing-key set. This is an asymmetric threshold-signature security model.
+This demo implements FROST RFC 9591 threshold signing over Ed25519 with Schnorr-style signature shares, using Rust compiled to WASM in the browser. It walks through trusted-dealer key generation, Round 1 nonce commitments, Round 2 signature shares, and final aggregation into a standard Ed25519 signature. During normal signing and aggregation, a threshold of shareholders produces a signature without reconstructing the group private key. The trusted dealer used in this lab handles the full secret during setup. A threshold of cooperating shareholders could reconstruct it outside the signing protocol. Beside that signer-set-private FROST result, Exhibit 7 implements [Boneh–Shoup accountable threshold BLS](https://toc.cryptobook.us/book.pdf): a proof-of-possession-registered signer bitmap and one BLS12-381 aggregate signature let the verifier recover and check the exact signing-key set. The final Challenge lets students write Python that recovers one signing share from three sessions in which that signer repeats its complete nonce pair. This is an asymmetric threshold-signature security model.
 
 ## When to Use It
 This demo is educational (see the threat model below), but conceptually FROST fits when:
@@ -27,6 +27,7 @@ The numbered exhibits are:
 5. **Aggregation & Verification** — one standard Ed25519 signature.
 6. **Any Subset Works** — distinct quorum runs, one invariant group key.
 7. **Who signed? Private versus accountable** — private FROST beside proof-of-possession-registered BLS ATS, including its framing and trusted-dealer limits.
+8. **Challenge** — write `recover(oracle) -> bytes`, solve three reused-nonce response equations, and return the target signer’s canonical 32-byte little-endian share.
 
 Several steps now include diagrams of the mechanism, not just hex: an interactive Shamir finite-field value trace in Key Generation (toggle *t−1 shares* → 97 candidate polynomials and secrets remain, vs *t shares* → one polynomial and f(0) lock in; connecting lines are only a visual guide between discrete F_97 evaluations); a hiding-vs-binding two-cell explainer in Round 1; an aggregation flow that shows the signature shares — each already carrying the live Lagrange coefficient its signer applied in Round 2, recomputed from the actual signer set — being *added* into one signature, with secret shares routed to a locked box that never feeds the aggregator, plus an in-page check that re-sums the shares mod the group order and compares the result against the `s` half of the signature the aggregator returned; and an "any subset" comparison that puts the *invariant group public key* side by side under two different signatures so you can see it is byte-for-byte identical.
 
@@ -34,7 +35,7 @@ Several steps now include diagrams of the mechanism, not just hex: an interactiv
 
 The "Nonce attack and binding consistency" section contains a live nonce-reuse attack and a separate binding-equation experiment on a small 2-of-3 group. Both use actual `@noble/curves` Ed25519 verification; that verifies the signature equation rather than every internal protocol or security property.
 
-- **Complete Round-1 nonce-pair reuse across signing attempts.** *Live:* reuse each signer's complete hiding/binding nonce pair across three sessions and the exhibit solves a 3×3 linear system per signer, recovers the exact group secret, forges an arbitrary message, and the real Ed25519 verifier accepts it. With a fresh pair per session (the control) the forgery is rejected. Reusing only one component, or amortizing presignatures across messages, is a different analysis; this lab does not implement the published (k+1)-for-k capacity construction or its extended-ROS attack.
+- **Complete Round-1 nonce-pair reuse across signing attempts.** *Live:* reuse each signer's complete hiding/binding nonce pair across three sessions and the exhibit solves a 3×3 linear system per signer, recovers the exact group secret, forges an arbitrary message, and the real Ed25519 verifier accepts it. With a fresh pair per session (the control) the forgery is rejected. Reusing only one component, or amortizing presignatures across messages, is a different analysis. The current 2 November 2026 ePrint 2026/563 record marks its proposed (k+1)-for-k message-capacity construction forgeable and says a fix is planned; this lab implements neither that proposal nor its attack.
 - **Binding-term consistency.** The separate TypeScript experiment signs with the RFC 9591 binding transcript, retains the exact honest response sum `z`, and replaces only the group commitment `R` with an unweighted commitment sum. The original signature verifies and the mismatched equation fails. A separate, consistently defined `ρ = 1` honest-signing control still verifies. This is **not a concurrent Drijvers/ROS forgery demonstration**, and honest acceptance does not establish that unbound protocol's security. Published Appendix E.1 tests check the binding inputs, factors, response shares and final signature; Ed25519 acceptance alone does not prove transcript conformance. The main Rust/WASM signing path remains separate.
 - **Trusted-dealer key generation is a single point of trust.** This demo uses a trusted dealer; a real deployment usually wants a distributed key generation so no one party ever sees the full key.
 - **A signer bitmap identifies keys, not necessarily their human holders.** The accountable BLS fixture verifies and traces `{2, 4, 5}`, yet the trusted dealer can produce those shares itself because it generated and retained every α_i. The panel therefore reports `VERIFIED AND TRACED — AND FRAMED BY THE DEALER` rather than treating tracing as proof of human participation.
@@ -83,6 +84,27 @@ The demo walks the protocol end to end and proves five things with live values y
 - **Signature encoding and accountability are different properties.** FROST produces one 64-byte signature whose bytes contain no signer-set field and use the ordinary Ed25519 verifier interface. That does not prove page, coordinator, transport, transcript, or formal full-session privacy. The adjacent Boneh–Shoup §22.2.6 construction produces `(J, σ)`: a signer bitmap plus one 48-byte BLS12-381 G1 aggregate, verified against exactly the proof-of-possession-registered G2 keys named by `J`. That makes the signing-key set traceable, at the cost of bitmap bytes, but the trusted-dealer fixture proves it does not establish which human holders participated. The primitive gate pins one drand quicknet round as a **private, non-accountable** BLS known answer (one vector from drand's published API); no published ATS known-answer vector is claimed.
 
 A progress tracker, per-step "why it matters" callouts, in-step diagrams (Shamir polynomial plot, hiding-vs-binding cells, Lagrange aggregation flow, invariant-key comparison), and a closing recap reinforce each idea.
+
+## Challenge and Python kit
+
+The browser Challenge uses the shared Crypto Lab Worker runner, release `2026.12.10.1`, with self-hosted Pyodide `314.0.8`. Each trial samples a fresh 3-of-5 Shamir group, target signer, complete reused nonce pair, peer nonces, and three distinct messages. The checker does not compare with a hidden scalar: it multiplies the returned canonical scalar by the Ed25519 base point and compares that point with the public verification share. Blind success is one divided by the Ed25519 subgroup order.
+
+The downloadable `python/` kit mirrors that contract with only the standard library. It contains `oracle.py`, `run_game.py`, a starter, the disclosed solution, a deterministic cross-language fixture, and tests. From the kit directory:
+
+```sh
+python3 run_game.py solutions/three_session_recovery.py --trials 10
+python3 -m unittest discover -s tests
+```
+
+## Primary Sources
+
+- **Key Generation.** Adi Shamir, “How to Share a Secret,” *Communications of the ACM*, vol. 22, no. 11, 1979, pp. 612–613. [doi:10.1145/359168.359176](https://doi.org/10.1145/359168.359176) — the polynomial sharing rule and threshold reconstruction condition. Catalog `CL3920`.
+- **Key Generation, signing rounds, aggregation, nonce attack, and Challenge.** D. Connolly, C. Komlo, I. Goldberg, and C. A. Wood, “The Flexible Round-Optimized Schnorr Threshold (FROST) Protocol for Two-Round Schnorr Signatures,” RFC 9591, 2024. [doi:10.17487/RFC9591](https://doi.org/10.17487/RFC9591) — the ciphersuite, nonce commitments, response equation, aggregation, verification, and nonce-secrecy requirements. Catalog `CL18622`.
+- **Round 1 and Challenge.** Chelsea Komlo and Ian Goldberg, “FROST: Flexible Round-Optimized Schnorr Threshold Signatures,” IACR Cryptology ePrint Archive, Report 2020/852, 2020. [Official source (no DOI)](https://eprint.iacr.org/2020/852) — the original two-nonce protocol structure. Catalog `CL264`.
+- **Round 2.** C. P. Schnorr, “Efficient Signature Generation by Smart Cards,” *Journal of Cryptology*, vol. 4, no. 3, 1991, pp. 161–174. [doi:10.1007/BF00196725](https://doi.org/10.1007/BF00196725) — the underlying Schnorr identification and signature relations. Catalog `CL17487`.
+- **Attack scope.** Philipp Jovanovic, Ben Riva, and Arnab Roy, “Optimizing FROST for Message Capacity,” IACR Cryptology ePrint Archive, Report 2026/563, 2026. [Official source (no DOI)](https://eprint.iacr.org/2026/563) — the current record marks the proposed capacity construction forgeable and says a fix is planned; this lab does not implement that proposal. Catalog `CL2108`.
+
+DOI metadata was checked on 13 December 2026. The page, Challenge card, and this list render from `src/reading.ts`.
 
 ---
 
