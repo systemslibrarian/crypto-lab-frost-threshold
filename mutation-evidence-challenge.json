@@ -1,0 +1,96 @@
+{
+  "recordedAt": "2026-12-14T11:51:19.017Z",
+  "source": "src/challenge/frost-share-recovery.ts",
+  "baselinePassed": true,
+  "baselineArtifactSha256": "72699be4297195685ec30077fcb3ff889f38adb6dae548b1d1227cd8a628d14e",
+  "sourceSha256": "8e28e1ec9ef22a2dccaab7d2f0908f3b1786ff696e0d55bc3df42a131ec0fb84",
+  "mutations": [
+    {
+      "name": "zero scalar accepted",
+      "owner": "checks every win condition fail closed",
+      "mutantArtifactSha256": "c85517b0cf6e7e432fbe44311ff859a4a1ba91694e6174ab39ff9cdf4ba642cb",
+      "killed": true
+    },
+    {
+      "name": "group order accepted as canonical",
+      "owner": "checks every win condition fail closed",
+      "mutantArtifactSha256": "0ea2a94eb2bb460e2241b5af3f33643953c324bbdff69cdc355136eaa170d9f1",
+      "killed": true
+    },
+    {
+      "name": "public-point comparison bypassed",
+      "owner": "checks every win condition fail closed",
+      "mutantArtifactSha256": "1e252bfd3fb64a56e0ff5268c71ec8eab856ebafd117d29596a6e7d1341a9301",
+      "killed": true
+    },
+    {
+      "name": "31-byte recovery accepted",
+      "owner": "rejects wrong return shapes and a repeated public-info call",
+      "mutantArtifactSha256": "ef0d567bb2dae2477b17e9647b58f53ba4ceb8fa604960fb46513130777a323e",
+      "killed": true
+    },
+    {
+      "name": "second public info call accepted",
+      "owner": "rejects wrong return shapes and a repeated public-info call",
+      "mutantArtifactSha256": "1520dc01e936ce4e527fe36eca6227100ad755b9137a165240628ad04e3b3a46",
+      "killed": true
+    },
+    {
+      "name": "nonempty info argument accepted",
+      "owner": "rejects wrong return shapes and a repeated public-info call",
+      "mutantArtifactSha256": "ee6b8a5d85c64bc3166eb391ec1d2be89f46ae20b88cdada97d3134a4df4ba23",
+      "killed": true
+    },
+    {
+      "name": "two sessions advertised as sufficient",
+      "owner": "publishes exactly three distinct non-singular equations for a target inside the quorum",
+      "mutantArtifactSha256": "0e57d47ab26498bebd179677884a386e020f65a6daae929152b96d55f821c1ec",
+      "killed": true
+    },
+    {
+      "name": "singular determinant accepted",
+      "owner": "publishes exactly three distinct non-singular equations for a target inside the quorum",
+      "mutantArtifactSha256": "78a17c6a94edc060c4af0101a40140063551314d77a62b82cd9c5c825b9e2be1",
+      "killed": true
+    },
+    {
+      "name": "duplicate messages accepted",
+      "owner": "publishes exactly three distinct non-singular equations for a target inside the quorum",
+      "mutantArtifactSha256": "2c2d61ab0ae6aa762e1973a8a757bb2dd9a3c74c12616fec9c36f16129d6de97",
+      "killed": true
+    },
+    {
+      "name": "target omitted from published signing set",
+      "owner": "publishes exactly three distinct non-singular equations for a target inside the quorum",
+      "mutantArtifactSha256": "e8e5d8d628b425eaf155816d6afdf4a63229dab0fea0eec6ef724d6ce385a044",
+      "killed": true
+    },
+    {
+      "name": "binding factor removed from transcript",
+      "owner": "independently reproduces the Python fixture transcript",
+      "mutantArtifactSha256": "8bf46c125432c99feb7344405d0365f167328ac5736d14b6eed2b0d915ea847d",
+      "killed": true
+    },
+    {
+      "name": "group order reduced as a scalar",
+      "owner": "publishes exactly three distinct non-singular equations for a target inside the quorum",
+      "mutantArtifactSha256": "943090060bae851ce2cf048889fa159fcc656cd0d11e39d928c6043be375f76b",
+      "killed": true
+    },
+    {
+      "name": "wrong public point substituted for verification share",
+      "owner": "independently reproduces the Python fixture transcript",
+      "mutantArtifactSha256": "48ee5681e70493f3c0fe8118896134663a599d12bd91c8a8326a2b4c739addd0",
+      "killed": true
+    },
+    {
+      "name": "secret share leaked through curve field",
+      "owner": "exposes public transcript fields without a signing share or nonce scalar",
+      "mutantArtifactSha256": "a24000f6ce5be06b42b1ba8bb8c6907d441e4e68f00d5fb3568c460cc897e054",
+      "killed": true
+    }
+  ],
+  "restored": true,
+  "restoredArtifactSha256": "72699be4297195685ec30077fcb3ff889f38adb6dae548b1d1227cd8a628d14e",
+  "allKilled": true
+}
