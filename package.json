@@ -18,16 +18,16 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "axe-core": "^4.14.1",
     "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
     "playwright": "^1.62.1",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.3",
     "vitest": "^5.1.2"
   },
   "dependencies": {
