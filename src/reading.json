@@ -1,0 +1,72 @@
+[
+  {
+    "label": "Key Generation",
+    "citation": "Adi Shamir, “How to Share a Secret,” Communications of the ACM, vol. 22, no. 11, 1979, pp. 612–613.",
+    "doi": "10.1145/359168.359176",
+    "catalogId": "CL3920",
+    "checkedUtc": "2026-12-13",
+    "note": "Key Generation: The construction section gives the polynomial sharing rule and the threshold reconstruction condition illustrated by the key-generation plot."
+  },
+  {
+    "label": "Key Generation, Round 1, Round 2, Aggregation & Verification, Nonce attack and binding consistency, Challenge",
+    "citation": "D. Connolly, C. Komlo, I. Goldberg, and C. A. Wood, “The Flexible Round-Optimized Schnorr Threshold (FROST) Protocol for Two-Round Schnorr Signatures,” RFC 9591, 2024.",
+    "doi": "10.17487/RFC9591",
+    "catalogId": "CL18622",
+    "checkedUtc": "2026-12-13",
+    "note": "Key Generation: The ciphersuite and key-generation sections define the FROST group and trusted-dealer interface used by the live signer. Round 1: The ciphersuite and signing sections specify the hiding and binding nonce commitments and the transcript-dependent binding factor. Round 2: Sections 5 and 6 define the Lagrange-weighted signature-share equation and the coordinator checks. Aggregation & Verification: Section 6 gives aggregation and verification, including the ordinary group public key and final Schnorr signature. Nonce attack and binding consistency: Section 7 requires one-time nonce pairs; the exhibit shows the linear equations exposed when that requirement is violated. Challenge: Sections 5–7 identify the response equation and the nonce-secrecy condition used by the three-session recovery game."
+  },
+  {
+    "label": "Round 1, Challenge",
+    "citation": "Chelsea Komlo and Ian Goldberg, “FROST: Flexible Round-Optimized Schnorr Threshold Signatures,” IACR Cryptology ePrint Archive, Report 2020/852, 2020.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2020/852",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "IACR ePrint report 2020/852; the Master Catalog row (CL264) carries no DOI, and no DOI for this report has been verified.",
+    "catalogId": "CL264",
+    "checkedUtc": "2026-12-13",
+    "note": "Round 1: The protocol description explains why the first round commits to two nonce points before signature shares are produced. Challenge: The original protocol description supplies the two-nonce signing structure whose complete reuse creates three solvable equations."
+  },
+  {
+    "label": "Round 2",
+    "citation": "C. P. Schnorr, “Efficient Signature Generation by Smart Cards,” Journal of Cryptology, vol. 4, no. 3, 1991, pp. 161–174.",
+    "doi": "10.1007/BF00196725",
+    "catalogId": "CL17487",
+    "checkedUtc": "2026-12-13",
+    "note": "Round 2: The identification and signature equations supply the Schnorr relation that the threshold responses jointly satisfy."
+  },
+  {
+    "label": "Who signed? Private versus accountable",
+    "citation": "Thomas Ristenpart and Scott Yilek, “The Power of Proofs-of-Possession: Securing Multiparty Signatures against Rogue-Key Attacks,” Advances in Cryptology – EUROCRYPT 2007, 2007, pp. 228–245.",
+    "doi": "10.1007/978-3-540-72540-4_13",
+    "catalogId": "EP2007-0264",
+    "checkedUtc": "2026-12-23",
+    "note": "Who signed? Private versus accountable: Rogue-key attacks on multiparty signatures, and proofs of possession as the defence, in which each signer proves it knows the secret key behind the public key it registers. The exhibit’s no-PoP control builds such a cancellation key, and its PopVerify registration step rejects it."
+  },
+  {
+    "label": "Nonce attack and binding consistency, Challenge",
+    "citation": "Jonas Nick, Tim Ruffing, Yannick Seurin, and Pieter Wuille, “MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces,” Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS), 2020, pp. 1717–1731.",
+    "doi": "10.1145/3372297.3417236",
+    "catalogId": "EP2020-1057",
+    "checkedUtc": "2026-12-23",
+    "note": "Nonce attack and binding consistency: Why a signer in a multi-party Schnorr protocol must never sign twice with one nonce: an attacker who obtains two different partial signatures under the same nonce learns the signer’s secret key, and the deterministic nonces of single-signer schemes (RFC 6979) do not prevent this. Challenge: The same algebra with FROST’s hiding and binding nonce pair needs three sessions instead of two."
+  },
+  {
+    "label": "Nonce attack and binding consistency",
+    "citation": "Manu Drijvers, Kasra Edalatnejad, Bryan Ford, Eike Kiltz, Julian Loss, Gregory Neven, and Igors Stepanovs, “On the Security of Two-Round Multi-Signatures,” 2019 IEEE Symposium on Security and Privacy, 2019, pp. 1084–1101.",
+    "doi": "10.1109/sp.2019.00050",
+    "catalogId": "EP2018-0417",
+    "checkedUtc": "2026-12-23",
+    "note": "Nonce attack and binding consistency: Shows that the two-round Schnorr multi-signatures without pairings (BCJ, MWLD, CoSi and two-round MuSig) cannot be proved secure with known techniques, points out flaws in the published proofs of those that had one, and gives practical sub-exponential attacks on all of them. The binding panel names this concurrent attack but does not run it."
+  },
+  {
+    "label": "Nonce attack and binding consistency",
+    "citation": "Philipp Jovanovic, Ben Riva, and Arnab Roy, “Optimizing FROST for Message Capacity,” IACR Cryptology ePrint Archive, Report 2026/563, 2026.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2026/563",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "IACR ePrint report 2026/563, a 2026 preprint; the Master Catalog row (CL2108) carries no DOI.",
+    "catalogId": "CL2108",
+    "checkedUtc": "2026-12-13",
+    "note": "Nonce attack and binding consistency: The current record says its proposed capacity optimization is forgeable and that a repaired construction is planned; it is context, not the nonce-reuse attack run here."
+  }
+]

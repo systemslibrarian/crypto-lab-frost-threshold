@@ -1,0 +1,8 @@
+[
+  { "id": "shamir-vs-frost", "title": "Shamir vs FROST" },
+  { "id": "gg20-wallet", "title": "GG20 Wallet" },
+  { "id": "vss-gate", "title": "VSS Gate" },
+  { "id": "shamir-gate", "title": "Shamir Gate" },
+  { "id": "ed25519-forge", "title": "Ed25519 Forge" },
+  { "id": "threshold-mldsa", "title": "Threshold ML-DSA" }
+]

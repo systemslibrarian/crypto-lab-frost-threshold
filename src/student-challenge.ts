@@ -2,13 +2,48 @@ import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   mountStudentWorkspace,
   type StudentExercise,
+  type StudentExerciseCard,
   type StudentWorkspace,
 } from 'crypto-lab-hidden-bit/experiments';
 
 import starter from '../python/starters/recover.py?raw';
 import solution from '../python/solutions/three_session_recovery.py?raw';
 import { createFrostShareRecoveryChallenge } from './challenge/frost-share-recovery';
-import { withReading } from './reading';
+import reading from './reading.json';
+
+/** The Challenge card points at two Further reading entries (src/reading.json, by
+ * Master Catalog id) and says what to look for in each. */
+const CHALLENGE_READING = [
+  {
+    catalogId: 'CL18622',
+    short: 'RFC 9591 (2024)',
+    why: 'Sections 5–7 identify the response equation and the nonce-secrecy condition used by the three-session recovery game.',
+  },
+  {
+    catalogId: 'CL264',
+    short: 'Komlo and Goldberg (2020)',
+    why: 'The original protocol description supplies the two-nonce signing structure whose complete reuse creates three solvable equations.',
+  },
+] as const;
+
+function withChallengeReading(card: StudentExerciseCard): StudentExerciseCard {
+  const entries = CHALLENGE_READING.map((pointer) => {
+    const entry = reading.find((record) => record.catalogId === pointer.catalogId);
+    if (!entry) throw new Error(`Further reading has no entry ${pointer.catalogId}`);
+    return { ...pointer, entry };
+  });
+  return {
+    ...card,
+    notes: [...(card.notes ?? []), ...entries.map(({ entry, why }) => `Read: ${entry.citation} ${why}`)],
+    links: [
+      ...(card.links ?? []),
+      ...entries.map(({ entry, short }) => ({
+        href: entry.doi ? `https://doi.org/${entry.doi}` : entry.officialSource!,
+        label: `${short}, ${entry.doi ? 'via its DOI' : 'official source (no DOI)'}`,
+      })),
+    ],
+  };
+}
 
 export const PYTHON_STARTER = starter;
 export const PYTHON_THREE_SESSION_RECOVERY = solution;
@@ -27,7 +62,7 @@ const exercise: StudentExercise<Uint8Array> = {
     explanation:
       'Recovery success is the fraction of fresh non-singular three-session games in which the submitted scalar’s Ed25519 public point equals the target verification share. Blind success is one divided by the Ed25519 subgroup order.',
   },
-  card: withReading('challenge', {
+  card: withChallengeReading({
     construction:
       'A fresh 3-of-5 Shamir group and one target signer whose complete two-scalar nonce pair is reused in three distinct FROST signing sessions.',
     game:

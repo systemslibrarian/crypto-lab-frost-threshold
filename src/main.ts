@@ -31,7 +31,6 @@ import {
 } from './exhibits/attacks';
 import { FrostStateManager, type ParticipantShare } from './ui/state';
 import { wasmAggregate, wasmKeygen, wasmRound1Commit, wasmRound2Sign } from './wasm';
-import { readingSectionMarkup } from './reading';
 import { mountFrostShareRecoveryChallenge } from './student-challenge';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -611,10 +610,8 @@ const bindEvents = (): void => {
 render();
 
 const challengePanel = document.querySelector<HTMLElement>('#challenge');
-const readingPanel = document.querySelector<HTMLElement>('#lecture-reading');
-if (!challengePanel || !readingPanel) throw new Error('Missing Challenge or Further reading mount.');
+if (!challengePanel) throw new Error('Missing Challenge mount.');
 mountFrostShareRecoveryChallenge(challengePanel);
-readingPanel.innerHTML = readingSectionMarkup();
 
 const canonicalizeChallengeHash = (): void => {
   if (window.location.hash !== '#student-adversary' && window.location.hash !== '#attack-challenge') return;

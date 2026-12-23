@@ -1,0 +1,102 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: the DOI resolves in OpenAlex, and its title, year and first author match the Master Catalog row (a catalog row that holds an ePrint version gives the ePrint year). The papers added on 2026-12-23 (Ristenpart and Yilek 2007, MuSig-DN 2020, Drijvers et al. 2019) were also checked against their OpenAlex abstracts where OpenAlex has one (MuSig-DN and Drijvers et al.). The two ePrint entries without a DOI are not listed here.",
+  "records": [
+    {
+      "doi": "10.1145/359168.359176",
+      "title": "How to share a secret",
+      "authors": [
+        "Adi Shamir"
+      ],
+      "year": 1979,
+      "venue": "Communications of the ACM",
+      "pages": "612-613",
+      "catalogId": "CL3920",
+      "citation": "Adi Shamir, “How to Share a Secret,” Communications of the ACM, vol. 22, no. 11, 1979, pp. 612–613.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/359168.359176"
+    },
+    {
+      "doi": "10.17487/RFC9591",
+      "title": "The Flexible Round-Optimized Schnorr Threshold (FROST) Protocol for Two-Round Schnorr Signatures",
+      "authors": [
+        "D. Connolly",
+        "Chelsea Komlo",
+        "Ian Goldberg",
+        "C. A. Wood"
+      ],
+      "year": 2024,
+      "catalogId": "CL18622",
+      "citation": "D. Connolly, C. Komlo, I. Goldberg, and C. A. Wood, “The Flexible Round-Optimized Schnorr Threshold (FROST) Protocol for Two-Round Schnorr Signatures,” RFC 9591, 2024.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/RFC9591"
+    },
+    {
+      "doi": "10.1007/BF00196725",
+      "title": "Efficient signature generation by smart cards",
+      "authors": [
+        "Claus Peter Schnorr"
+      ],
+      "year": 1991,
+      "venue": "Journal of Cryptology",
+      "pages": "161-174",
+      "catalogId": "CL17487",
+      "citation": "C. P. Schnorr, “Efficient Signature Generation by Smart Cards,” Journal of Cryptology, vol. 4, no. 3, 1991, pp. 161–174.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/BF00196725"
+    },
+    {
+      "doi": "10.1007/978-3-540-72540-4_13",
+      "title": "The Power of Proofs-of-Possession: Securing Multiparty Signatures against Rogue-Key Attacks",
+      "authors": [
+        "Thomas Ristenpart",
+        "Scott Yilek"
+      ],
+      "year": 2007,
+      "venue": "Lecture notes in computer science",
+      "pages": "228-245",
+      "catalogId": "EP2007-0264",
+      "citation": "Thomas Ristenpart and Scott Yilek, “The Power of Proofs-of-Possession: Securing Multiparty Signatures against Rogue-Key Attacks,” Advances in Cryptology – EUROCRYPT 2007, 2007, pp. 228–245.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-72540-4_13"
+    },
+    {
+      "doi": "10.1145/3372297.3417236",
+      "title": "MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces",
+      "authors": [
+        "Jonas Nick",
+        "Tim Ruffing",
+        "Yannick Seurin",
+        "Pieter Wuille"
+      ],
+      "year": 2020,
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "1717-1731",
+      "catalogId": "EP2020-1057",
+      "citation": "Jonas Nick, Tim Ruffing, Yannick Seurin, and Pieter Wuille, “MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces,” Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS), 2020, pp. 1717–1731.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3372297.3417236"
+    },
+    {
+      "doi": "10.1109/sp.2019.00050",
+      "title": "On the Security of Two-Round Multi-Signatures",
+      "authors": [
+        "Manu Drijvers",
+        "Kasra EdalatNejad",
+        "Bryan Ford",
+        "Eike Kiltz",
+        "Julian Loss",
+        "Gregory Neven",
+        "Igors Stepanovs"
+      ],
+      "year": 2019,
+      "venue": "IEEE Symposium on Security and Privacy (S&P)",
+      "pages": "1084-1101",
+      "catalogId": "EP2018-0417",
+      "catalogNote": "The catalog row EP2018-0417 is the IACR ePrint version (2018); the DOI is the published 2019 IEEE S&P version, with the same title and first author.",
+      "citation": "Manu Drijvers, Kasra Edalatnejad, Bryan Ford, Eike Kiltz, Julian Loss, Gregory Neven, and Igors Stepanovs, “On the Security of Two-Round Multi-Signatures,” 2019 IEEE Symposium on Security and Privacy, 2019, pp. 1084–1101.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2019.00050"
+    }
+  ]
+}

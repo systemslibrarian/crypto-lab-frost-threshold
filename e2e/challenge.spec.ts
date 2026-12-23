@@ -41,8 +41,8 @@ test.describe('Python FROST signing-share recovery Challenge', () => {
       ),
     ).toEqual(['title', 'goal', 'intro', 'reference', 'editor', 'execution', 'results', 'solution', 'share', 'kit']);
     await expect(page.locator('#student-python-kit a')).toHaveAttribute('href', 'frost-threshold-python-kit.zip');
-    await expect(page.locator('#lecture-reading')).toBeVisible();
-    await expect(page.locator('main #lecture-reading')).toHaveCount(0);
+    await expect(page.locator('#further-reading')).toBeVisible();
+    await expect(page.locator('main #further-reading')).toHaveCount(0);
     expect(pyodideRequests).toEqual([]);
 
     for (const anchor of ['student-adversary', 'attack-challenge', 'challenge']) {

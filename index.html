@@ -139,14 +139,40 @@
         <div id="challenge"></div>
       </div>
     </section>
-    <section id="lecture-reading" class="reading-shell" aria-labelledby="lecture-reading-title"></section>
+    <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Key Generation.</strong> Adi Shamir, “How to Share a Secret,” Communications of the ACM, vol. 22, no. 11, 1979, pp. 612–613. <a href="https://doi.org/10.1145/359168.359176" target="_blank" rel="noopener noreferrer">doi:10.1145/359168.359176</a>. Key Generation: The construction section gives the polynomial sharing rule and the threshold reconstruction condition illustrated by the key-generation plot.</li>
+      <li><strong>Key Generation, Round 1, Round 2, Aggregation &amp; Verification, Nonce attack and binding consistency, Challenge.</strong> D. Connolly, C. Komlo, I. Goldberg, and C. A. Wood, “The Flexible Round-Optimized Schnorr Threshold (FROST) Protocol for Two-Round Schnorr Signatures,” RFC 9591, 2024. <a href="https://doi.org/10.17487/RFC9591" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC9591</a>. Key Generation: The ciphersuite and key-generation sections define the FROST group and trusted-dealer interface used by the live signer. Round 1: The ciphersuite and signing sections specify the hiding and binding nonce commitments and the transcript-dependent binding factor. Round 2: Sections 5 and 6 define the Lagrange-weighted signature-share equation and the coordinator checks. Aggregation &amp; Verification: Section 6 gives aggregation and verification, including the ordinary group public key and final Schnorr signature. Nonce attack and binding consistency: Section 7 requires one-time nonce pairs; the exhibit shows the linear equations exposed when that requirement is violated. Challenge: Sections 5–7 identify the response equation and the nonce-secrecy condition used by the three-session recovery game.</li>
+      <li><strong>Round 1, Challenge.</strong> Chelsea Komlo and Ian Goldberg, “FROST: Flexible Round-Optimized Schnorr Threshold Signatures,” IACR Cryptology ePrint Archive, Report 2020/852, 2020. <a href="https://eprint.iacr.org/2020/852" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Round 1: The protocol description explains why the first round commits to two nonce points before signature shares are produced. Challenge: The original protocol description supplies the two-nonce signing structure whose complete reuse creates three solvable equations.</li>
+      <li><strong>Round 2.</strong> C. P. Schnorr, “Efficient Signature Generation by Smart Cards,” Journal of Cryptology, vol. 4, no. 3, 1991, pp. 161–174. <a href="https://doi.org/10.1007/BF00196725" target="_blank" rel="noopener noreferrer">doi:10.1007/BF00196725</a>. Round 2: The identification and signature equations supply the Schnorr relation that the threshold responses jointly satisfy.</li>
+      <li><strong>Who signed? Private versus accountable.</strong> Thomas Ristenpart and Scott Yilek, “The Power of Proofs-of-Possession: Securing Multiparty Signatures against Rogue-Key Attacks,” Advances in Cryptology – EUROCRYPT 2007, 2007, pp. 228–245. <a href="https://doi.org/10.1007/978-3-540-72540-4_13" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-72540-4_13</a>. Who signed? Private versus accountable: Rogue-key attacks on multiparty signatures, and proofs of possession as the defence, in which each signer proves it knows the secret key behind the public key it registers. The exhibit’s no-PoP control builds such a cancellation key, and its PopVerify registration step rejects it.</li>
+      <li><strong>Nonce attack and binding consistency, Challenge.</strong> Jonas Nick, Tim Ruffing, Yannick Seurin, and Pieter Wuille, “MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces,” Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS), 2020, pp. 1717–1731. <a href="https://doi.org/10.1145/3372297.3417236" target="_blank" rel="noopener noreferrer">doi:10.1145/3372297.3417236</a>. Nonce attack and binding consistency: Why a signer in a multi-party Schnorr protocol must never sign twice with one nonce: an attacker who obtains two different partial signatures under the same nonce learns the signer’s secret key, and the deterministic nonces of single-signer schemes (RFC 6979) do not prevent this. Challenge: The same algebra with FROST’s hiding and binding nonce pair needs three sessions instead of two.</li>
+      <li><strong>Nonce attack and binding consistency.</strong> Manu Drijvers, Kasra Edalatnejad, Bryan Ford, Eike Kiltz, Julian Loss, Gregory Neven, and Igors Stepanovs, “On the Security of Two-Round Multi-Signatures,” 2019 IEEE Symposium on Security and Privacy, 2019, pp. 1084–1101. <a href="https://doi.org/10.1109/sp.2019.00050" target="_blank" rel="noopener noreferrer">doi:10.1109/sp.2019.00050</a>. Nonce attack and binding consistency: Shows that the two-round Schnorr multi-signatures without pairings (BCJ, MWLD, CoSi and two-round MuSig) cannot be proved secure with known techniques, points out flaws in the published proofs of those that had one, and gives practical sub-exponential attacks on all of them. The binding panel names this concurrent attack but does not run it.</li>
+      <li><strong>Nonce attack and binding consistency.</strong> Philipp Jovanovic, Ben Riva, and Arnab Roy, “Optimizing FROST for Message Capacity,” IACR Cryptology ePrint Archive, Report 2026/563, 2026. <a href="https://eprint.iacr.org/2026/563" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Nonce attack and binding consistency: The current record says its proposed capacity optimization is forgeable and that a repaired construction is planned; it is context, not the nonce-reuse attack run here.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-shamir-vs-frost/">Shamir vs FROST</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-gg20-wallet/">GG20 Wallet</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-vss-gate/">VSS Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-shamir-gate/">Shamir Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ed25519-forge/">Ed25519 Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-threshold-mldsa/">Threshold ML-DSA</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
     <footer style="text-align:center; padding: 1.5rem; font-size: 0.85rem; margin-top: 2rem;">
-      <p style="margin:0 0 0.75rem;">Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-gg20-wallet/" target="_blank" rel="noopener">crypto-lab-gg20-wallet</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-threshold-mldsa/" target="_blank" rel="noopener">crypto-lab-threshold-mldsa</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-vss-gate/" target="_blank" rel="noopener">crypto-lab-vss-gate</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-shamir-gate/" target="_blank" rel="noopener">crypto-lab-shamir-gate</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-ed25519-forge/" target="_blank" rel="noopener">crypto-lab-ed25519-forge</a></p>
       Whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31
     </footer>
     <script type="module" src="/src/main.ts"></script>

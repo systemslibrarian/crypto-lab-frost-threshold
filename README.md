@@ -60,17 +60,6 @@ npm run dev
 
 No environment variables are required for local development.
 
-## Related Demos
-- [crypto-lab-gg20-wallet](https://systemslibrarian.github.io/crypto-lab-gg20-wallet/) — threshold ECDSA, the harder secp256k1 cousin of threshold Schnorr.
-- [crypto-lab-threshold-mldsa](https://systemslibrarian.github.io/crypto-lab-threshold-mldsa/) — distributed post-quantum signing with threshold ML-DSA.
-- [crypto-lab-vss-gate](https://systemslibrarian.github.io/crypto-lab-vss-gate/) — Feldman/Pedersen verifiable secret sharing, the keygen layer under FROST.
-- [crypto-lab-shamir-gate](https://systemslibrarian.github.io/crypto-lab-shamir-gate/) — Shamir secret sharing and Lagrange interpolation fundamentals.
-- [crypto-lab-ed25519-forge](https://systemslibrarian.github.io/crypto-lab-ed25519-forge/) — the single-party Ed25519 signature FROST aggregates into.
-- [crypto-lab-pulse-chain](https://systemslibrarian.github.io/crypto-lab-pulse-chain/) — private threshold BLS whose quorums produce one byte-identical group signature with no signer bitmap.
-- [crypto-lab-musig-gate](https://systemslibrarian.github.io/crypto-lab-musig-gate/) — multisignature indistinguishability and the need to retain signer records elsewhere.
-- [crypto-lab-pairing-gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/) — pairing equations, rogue keys, and proof-of-possession registration.
-- [crypto-lab-shamir-vs-frost](https://systemslibrarian.github.io/crypto-lab-shamir-vs-frost/) — reconstructing a shared secret versus producing a threshold signature without reconstructing it.
-
 ## What It Teaches
 The demo walks the protocol end to end and proves five things with live values you generate yourself:
 - **Signing and aggregation use shares.** Key generation splits one Ed25519 key with Verifiable Secret Sharing. Normal FROST signing and aggregation do not reconstruct the group private key. A quorum with enough shares can reconstruct it.
@@ -96,15 +85,35 @@ python3 run_game.py solutions/three_session_recovery.py --trials 10
 python3 -m unittest discover -s tests
 ```
 
-## Primary Sources
+## Further reading
 
-- **Key Generation.** Adi Shamir, “How to Share a Secret,” *Communications of the ACM*, vol. 22, no. 11, 1979, pp. 612–613. [doi:10.1145/359168.359176](https://doi.org/10.1145/359168.359176) — the polynomial sharing rule and threshold reconstruction condition. Catalog `CL3920`.
-- **Key Generation, signing rounds, aggregation, nonce attack, and Challenge.** D. Connolly, C. Komlo, I. Goldberg, and C. A. Wood, “The Flexible Round-Optimized Schnorr Threshold (FROST) Protocol for Two-Round Schnorr Signatures,” RFC 9591, 2024. [doi:10.17487/RFC9591](https://doi.org/10.17487/RFC9591) — the ciphersuite, nonce commitments, response equation, aggregation, verification, and nonce-secrecy requirements. Catalog `CL18622`.
-- **Round 1 and Challenge.** Chelsea Komlo and Ian Goldberg, “FROST: Flexible Round-Optimized Schnorr Threshold Signatures,” IACR Cryptology ePrint Archive, Report 2020/852, 2020. [Official source (no DOI)](https://eprint.iacr.org/2020/852) — the original two-nonce protocol structure. Catalog `CL264`.
-- **Round 2.** C. P. Schnorr, “Efficient Signature Generation by Smart Cards,” *Journal of Cryptology*, vol. 4, no. 3, 1991, pp. 161–174. [doi:10.1007/BF00196725](https://doi.org/10.1007/BF00196725) — the underlying Schnorr identification and signature relations. Catalog `CL17487`.
-- **Attack scope.** Philipp Jovanovic, Ben Riva, and Arnab Roy, “Optimizing FROST for Message Capacity,” IACR Cryptology ePrint Archive, Report 2026/563, 2026. [Official source (no DOI)](https://eprint.iacr.org/2026/563) — the current record marks the proposed capacity construction forgeable and says a fix is planned; this lab does not implement that proposal. Catalog `CL2108`.
+<!-- BEGIN GENERATED FURTHER READING -->
 
-DOI metadata was checked on 13 December 2026. The page, Challenge card, and this list render from `src/reading.ts`.
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Key Generation.** Adi Shamir, “How to Share a Secret,” Communications of the ACM, vol. 22, no. 11, 1979, pp. 612–613. [doi:10.1145/359168.359176](https://doi.org/10.1145/359168.359176). Key Generation: The construction section gives the polynomial sharing rule and the threshold reconstruction condition illustrated by the key-generation plot.
+- **Key Generation, Round 1, Round 2, Aggregation & Verification, Nonce attack and binding consistency, Challenge.** D. Connolly, C. Komlo, I. Goldberg, and C. A. Wood, “The Flexible Round-Optimized Schnorr Threshold (FROST) Protocol for Two-Round Schnorr Signatures,” RFC 9591, 2024. [doi:10.17487/RFC9591](https://doi.org/10.17487/RFC9591). Key Generation: The ciphersuite and key-generation sections define the FROST group and trusted-dealer interface used by the live signer. Round 1: The ciphersuite and signing sections specify the hiding and binding nonce commitments and the transcript-dependent binding factor. Round 2: Sections 5 and 6 define the Lagrange-weighted signature-share equation and the coordinator checks. Aggregation & Verification: Section 6 gives aggregation and verification, including the ordinary group public key and final Schnorr signature. Nonce attack and binding consistency: Section 7 requires one-time nonce pairs; the exhibit shows the linear equations exposed when that requirement is violated. Challenge: Sections 5–7 identify the response equation and the nonce-secrecy condition used by the three-session recovery game.
+- **Round 1, Challenge.** Chelsea Komlo and Ian Goldberg, “FROST: Flexible Round-Optimized Schnorr Threshold Signatures,” IACR Cryptology ePrint Archive, Report 2020/852, 2020. [Official source (no DOI)](https://eprint.iacr.org/2020/852). Round 1: The protocol description explains why the first round commits to two nonce points before signature shares are produced. Challenge: The original protocol description supplies the two-nonce signing structure whose complete reuse creates three solvable equations.
+- **Round 2.** C. P. Schnorr, “Efficient Signature Generation by Smart Cards,” Journal of Cryptology, vol. 4, no. 3, 1991, pp. 161–174. [doi:10.1007/BF00196725](https://doi.org/10.1007/BF00196725). Round 2: The identification and signature equations supply the Schnorr relation that the threshold responses jointly satisfy.
+- **Who signed? Private versus accountable.** Thomas Ristenpart and Scott Yilek, “The Power of Proofs-of-Possession: Securing Multiparty Signatures against Rogue-Key Attacks,” Advances in Cryptology – EUROCRYPT 2007, 2007, pp. 228–245. [doi:10.1007/978-3-540-72540-4_13](https://doi.org/10.1007/978-3-540-72540-4_13). Who signed? Private versus accountable: Rogue-key attacks on multiparty signatures, and proofs of possession as the defence, in which each signer proves it knows the secret key behind the public key it registers. The exhibit’s no-PoP control builds such a cancellation key, and its PopVerify registration step rejects it.
+- **Nonce attack and binding consistency, Challenge.** Jonas Nick, Tim Ruffing, Yannick Seurin, and Pieter Wuille, “MuSig-DN: Schnorr Multi-Signatures with Verifiably Deterministic Nonces,” Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS), 2020, pp. 1717–1731. [doi:10.1145/3372297.3417236](https://doi.org/10.1145/3372297.3417236). Nonce attack and binding consistency: Why a signer in a multi-party Schnorr protocol must never sign twice with one nonce: an attacker who obtains two different partial signatures under the same nonce learns the signer’s secret key, and the deterministic nonces of single-signer schemes (RFC 6979) do not prevent this. Challenge: The same algebra with FROST’s hiding and binding nonce pair needs three sessions instead of two.
+- **Nonce attack and binding consistency.** Manu Drijvers, Kasra Edalatnejad, Bryan Ford, Eike Kiltz, Julian Loss, Gregory Neven, and Igors Stepanovs, “On the Security of Two-Round Multi-Signatures,” 2019 IEEE Symposium on Security and Privacy, 2019, pp. 1084–1101. [doi:10.1109/sp.2019.00050](https://doi.org/10.1109/sp.2019.00050). Nonce attack and binding consistency: Shows that the two-round Schnorr multi-signatures without pairings (BCJ, MWLD, CoSi and two-round MuSig) cannot be proved secure with known techniques, points out flaws in the published proofs of those that had one, and gives practical sub-exponential attacks on all of them. The binding panel names this concurrent attack but does not run it.
+- **Nonce attack and binding consistency.** Philipp Jovanovic, Ben Riva, and Arnab Roy, “Optimizing FROST for Message Capacity,” IACR Cryptology ePrint Archive, Report 2026/563, 2026. [Official source (no DOI)](https://eprint.iacr.org/2026/563). Nonce attack and binding consistency: The current record says its proposed capacity optimization is forgeable and that a repaired construction is planned; it is context, not the nonce-reuse attack run here.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Shamir vs FROST](https://systemslibrarian.github.io/crypto-lab-shamir-vs-frost/)
+- [GG20 Wallet](https://systemslibrarian.github.io/crypto-lab-gg20-wallet/)
+- [VSS Gate](https://systemslibrarian.github.io/crypto-lab-vss-gate/)
+- [Shamir Gate](https://systemslibrarian.github.io/crypto-lab-shamir-gate/)
+- [Ed25519 Forge](https://systemslibrarian.github.io/crypto-lab-ed25519-forge/)
+- [Threshold ML-DSA](https://systemslibrarian.github.io/crypto-lab-threshold-mldsa/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 
