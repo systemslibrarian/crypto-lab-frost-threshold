@@ -59,9 +59,14 @@ body {
 	min-height: 100vh;
 }
 
-.shell {
+/* One content column for the whole page: <main> (hero, callout, strip,
+   exhibits), the Challenge panel, Further reading, Related demos and the verse. */
+.page-column {
 	width: min(1100px, 92vw);
 	margin: 0 auto;
+}
+
+.shell {
 	padding: 2rem 0 3rem;
 	display: grid;
 	gap: 1.25rem;
@@ -660,17 +665,6 @@ details summary:hover {
 	font-weight: 700;
 }
 
-/* --- Page footer --- */
-/* Explicit colors: the footer would otherwise inherit body's --ink text,
-   which is invisible (1:1) on the dark page background. */
-body > footer {
-	color: #94a3b8;
-}
-
-body > footer a {
-	color: #a5b4fc;
-}
-
 /* --- Animations --- */
 @keyframes rise {
 	from {
@@ -855,14 +849,6 @@ html[data-theme='light'] .progress-label {
 }
 
 html[data-theme='light'] .progress-step.is-active .progress-label {
-	color: var(--brand-dark);
-}
-
-html[data-theme='light'] body > footer {
-	color: var(--muted);
-}
-
-html[data-theme='light'] body > footer a {
 	color: var(--brand-dark);
 }
 
@@ -1657,8 +1643,10 @@ button:focus-visible {
 }
 
 @media (max-width: 600px) {
-	.shell {
+	.page-column {
 		width: 95vw;
+	}
+	.shell {
 		padding: 0.75rem 0 1.5rem;
 		gap: 1rem;
 	}
@@ -2101,14 +2089,6 @@ html[data-theme='light'] .ats-size-table td {
 }
 
 /* Stable mounts outside #app survive the FROST walkthrough's full re-renders. */
-.challenge-shell,
-#further-reading,
-.related-demos {
-	width: min(1100px, 92vw);
-	margin-right: auto;
-	margin-left: auto;
-}
-
 .challenge-shell {
 	margin-bottom: 1.25rem;
 }
@@ -2172,8 +2152,7 @@ html[data-theme='light'] .ats-size-table td {
 }
 
 #further-reading {
-	margin-top: 2.5rem;
-	margin-bottom: 1.5rem;
+	margin: 2.5rem 0 1.5rem;
 	padding: 1.25rem 1.25rem 1rem;
 	border: 1px solid rgba(148, 163, 184, 0.32);
 	border-radius: 10px;
@@ -2207,8 +2186,7 @@ html[data-theme='light'] .ats-size-table td {
 }
 
 .related-demos {
-	margin-top: 0;
-	margin-bottom: 1.5rem;
+	margin: 0 0 1.5rem;
 	color: #e2e8f0;
 }
 
@@ -2237,8 +2215,117 @@ html[data-theme='light'] .ats-size-table td {
 	text-decoration: underline;
 }
 
+/* The verse is the last thing on the page. Explicit colour: the body's --ink
+   text would be invisible (1:1) on the dark page background. */
+.scripture-footer {
+	margin: 0;
+	padding: 1.25rem 0 2.5rem;
+	border-top: 1px solid var(--border);
+	color: var(--text-dim);
+	text-align: center;
+}
+
+.scripture-footer p {
+	margin: 0.35rem 0;
+	line-height: 1.55;
+}
+
 @media (max-width: 480px) {
 	#further-reading {
 		padding: 1rem 0.9rem 0.85rem;
 	}
+}
+
+/* The exhibit strip: one jump link per exhibit, Challenge last. --strip-line is
+   the cell boundary, the lab's lighter control-border token: at least 3.8:1
+   against the page (glow included) and against a cell, hovered or not. Each cell
+   draws its own top and left line; the list draws the right and bottom edge. */
+.exhibit-strip {
+	--strip-line: var(--line-control-light);
+	--strip-surface: #172033;
+	margin: 0;
+}
+
+.exhibit-strip > ol {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-right: 1px solid var(--strip-line);
+	border-bottom: 1px solid var(--strip-line);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.exhibit-strip > ol > li {
+	display: flex;
+}
+
+.exhibit-strip-item {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	justify-content: flex-start;
+	align-items: flex-start;
+	min-height: 3.25rem;
+	margin: 0;
+	padding: 0.65rem 0.7rem;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	border-radius: 0;
+	box-shadow: inset 1px 1px 0 var(--strip-line);
+	background: var(--strip-surface);
+	color: #e2e8f0;
+	font: inherit;
+	font-size: 0.8rem;
+	line-height: 1.25;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.exhibit-strip-num {
+	display: block;
+	margin-bottom: 0.2rem;
+	color: var(--text-dim);
+	font-size: 0.68rem;
+	letter-spacing: 0.08em;
+}
+
+.exhibit-strip-item:hover {
+	background: color-mix(in srgb, var(--accent) 8%, var(--strip-surface));
+}
+
+.exhibit-strip-item:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+.exhibit-strip-item[aria-current='true'] {
+	border-bottom-color: var(--accent);
+}
+
+.exhibit-strip-item[aria-current='true'] .exhibit-strip-num {
+	color: var(--accent);
+}
+
+@media (max-width: 760px) {
+	.exhibit-strip > ol {
+		grid-auto-flow: row;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	/* An odd last cell takes the whole row. */
+	.exhibit-strip > ol > li:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+}
+
+/* Strip targets stop just under the sticky top bar. */
+.shell > .exhibit[id],
+#challenge {
+	scroll-margin-top: 5rem;
 }

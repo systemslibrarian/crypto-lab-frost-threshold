@@ -25,7 +25,7 @@ export const renderSubsetExhibit = (session: FrostSession): string => {
   const ready = session.selectedParticipants.length >= session.config.threshold;
 
   return `
-    <section class="exhibit">
+    <section class="exhibit" id="participant-selection">
       <h2><span class="step-badge">2</span> Participant Selection</h2>
       <p>
         Pick any group of signers that meets the minimum count — it doesn't matter which ones.
@@ -105,7 +105,7 @@ export const renderAnySubsetExhibit = (
     : '<p class="muted">Run at least two successful signatures with different signer sets to compare outputs against the invariant key.</p>';
 
   return `
-    <section class="exhibit">
+    <section class="exhibit" id="any-subset">
       <h2><span class="step-badge">6</span> Any Subset Works</h2>
       <p>
         Different groups of signers produce different-looking signatures — but every one of them

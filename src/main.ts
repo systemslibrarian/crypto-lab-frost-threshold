@@ -124,6 +124,38 @@ const getRound1For = (identifier: string) => {
   return out;
 };
 
+/** One jump link per exhibit, numbered in page order, Challenge last. */
+const EXHIBIT_STRIP = `
+      <nav class="exhibit-strip" aria-label="Exhibits">
+        <ol role="list">
+          <li><a class="exhibit-strip-item" href="#keygen"><span class="exhibit-strip-num" aria-hidden="true">01</span> Key Generation</a></li>
+          <li><a class="exhibit-strip-item" href="#participant-selection"><span class="exhibit-strip-num" aria-hidden="true">02</span> Participant Selection</a></li>
+          <li><a class="exhibit-strip-item" href="#round1"><span class="exhibit-strip-num" aria-hidden="true">03</span> Round 1</a></li>
+          <li><a class="exhibit-strip-item" href="#round2"><span class="exhibit-strip-num" aria-hidden="true">04</span> Round 2</a></li>
+          <li><a class="exhibit-strip-item" href="#aggregate"><span class="exhibit-strip-num" aria-hidden="true">05</span> Aggregation &amp; Verification</a></li>
+          <li><a class="exhibit-strip-item" href="#any-subset"><span class="exhibit-strip-num" aria-hidden="true">06</span> Any Subset Works</a></li>
+          <li><a class="exhibit-strip-item" href="#accountable-exhibit"><span class="exhibit-strip-num" aria-hidden="true">07</span> Who signed? Private versus accountable</a></li>
+          <li><a class="exhibit-strip-item" href="#attacks"><span class="exhibit-strip-num" aria-hidden="true">08</span> Nonce attack and binding consistency</a></li>
+          <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">09</span> Challenge</a></li>
+        </ol>
+      </nav>`;
+
+/** The strip underlines the exhibit being read: the last one whose top has passed
+ * just under the sticky top bar (each target's scroll-margin-top is 5rem). The
+ * strip is re-rendered with #app, so this runs after every render and on scroll. */
+const markCurrentExhibit = (): void => {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item'));
+  let current = -1;
+  links.forEach((link, index) => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target && target.getBoundingClientRect().top <= 96) current = index;
+  });
+  links.forEach((link, index) => {
+    if (index === current) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
+};
+
 const render = (preferredFocusId?: string): void => {
   // Preserve keyboard focus (and text caret) across full re-renders. Without this,
   // every action would reset focus to <body>, breaking keyboard/screen-reader flow.
@@ -170,6 +202,7 @@ const render = (preferredFocusId?: string): void => {
       <p class="challenge-callout">
         <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
       </p>
+${EXHIBIT_STRIP}
 
       ${renderProgress(state.value)}
       ${renderKeygenExhibit(state.value, keygenBusy, keygenError, shamirRevealAll)}
@@ -186,6 +219,7 @@ const render = (preferredFocusId?: string): void => {
   `;
 
   bindEvents();
+  markCurrentExhibit();
 
   if (focusId) {
     const restored = document.getElementById(focusId);
@@ -612,6 +646,20 @@ render();
 const challengePanel = document.querySelector<HTMLElement>('#challenge');
 if (!challengePanel) throw new Error('Missing Challenge mount.');
 mountFrostShareRecoveryChallenge(challengePanel);
+
+let stripFrame = 0;
+window.addEventListener(
+  'scroll',
+  () => {
+    if (stripFrame) return;
+    stripFrame = requestAnimationFrame(() => {
+      stripFrame = 0;
+      markCurrentExhibit();
+    });
+  },
+  { passive: true },
+);
+markCurrentExhibit();
 
 const canonicalizeChallengeHash = (): void => {
   if (window.location.hash !== '#student-adversary' && window.location.hash !== '#attack-challenge') return;
