@@ -10,21 +10,28 @@
  * The checker never compares against x_i: it multiplies the submitted scalar
  * by the Ed25519 base point and compares that point with the public verification
  * share sampled before the student program runs.
+ *
+ * Every text a student can see here is also in python/fixtures/messages.json,
+ * which the Python kit uses, so that the page and the kit say the same thing.
  */
 import { ed25519 } from '@noble/curves/ed25519.js';
 import {
   createBudgetedGame,
-  readBytes,
   type KitJudgement,
   type StudentGame,
   type WireValue,
 } from 'crypto-lab-hidden-bit/experiments';
 import { frostSign, type FrostGroup, type Signer } from '../exhibits/attacks';
+import texts from '../../python/fixtures/messages.json';
 
 export const ED25519_ORDER = ed25519.Point.Fn.ORDER;
 export const SESSION_COUNT = 3;
 export const SIGNING_THRESHOLD = 3;
 export const PARTICIPANT_COUNT = 5;
+/** How often one game lets the program call oracle.info(). */
+export const INFO_CALLS = 1;
+/** The answer: one scalar modulo L as 32 little-endian bytes. */
+export const SHARE_BYTES = 32;
 
 const BASE = ed25519.Point.BASE;
 const mod = (value: bigint): bigint => ((value % ED25519_ORDER) + ED25519_ORDER) % ED25519_ORDER;
@@ -81,7 +88,8 @@ function randomScalar(): bigint {
   }
 }
 
-const webEntropy: ChallengeEntropy = {
+/** The entropy of every real game: crypto.getRandomValues only. */
+export const webEntropy: ChallengeEntropy = {
   scalar: randomScalar,
   index(limit: number): number {
     if (!Number.isInteger(limit) || limit < 1 || limit > 256) throw new RangeError('Invalid random index limit.');
@@ -133,8 +141,35 @@ export function recoveredShareMatches(candidate: bigint, verificationShare: Uint
   return bytesEqual(BASE.multiply(candidate).toBytes(), verificationShare);
 }
 
+export interface RecoveryExplanation {
+  readonly won: boolean;
+  readonly title: string;
+  readonly detail: string;
+}
+
+/** The result of one answer, with the first broken win rule explained in plain words. */
+export function explainRecovery(candidate: bigint, verificationShare: Uint8Array): RecoveryExplanation {
+  const won = recoveredShareMatches(candidate, verificationShare);
+  if (won) return { won, ...texts.results.won };
+  if (candidate === 0n) return { won, ...texts.results.zero };
+  if (candidate >= ED25519_ORDER) return { won, ...texts.results.not_reduced };
+  return { won, ...texts.results.no_match };
+}
+
+export interface RecoveryOptions {
+  /**
+   * true (every real game): the target signer reuses one nonce pair in all three
+   * sessions. false: the fixed version that RFC 9591 requires, a fresh nonce pair
+   * in every session. Only the tests use false, to show that the attack then fails.
+   */
+  readonly reuseTargetNonces?: boolean;
+}
+
 /** Build a real 3-of-5 FROST transcript. Injected entropy makes the contract testable. */
-export async function buildRecoveryInstance(entropy: ChallengeEntropy = webEntropy): Promise<RecoveryInstance> {
+export async function buildRecoveryInstance(
+  entropy: ChallengeEntropy = webEntropy,
+  { reuseTargetNonces = true }: RecoveryOptions = {},
+): Promise<RecoveryInstance> {
   const coefficients = Array.from({ length: SIGNING_THRESHOLD }, () => checkedScalar(entropy));
   const signers: Signer[] = Array.from({ length: PARTICIPANT_COUNT }, (_, index) => {
     const id = BigInt(index + 1);
@@ -174,7 +209,7 @@ export async function buildRecoveryInstance(entropy: ChallengeEntropy = webEntro
     for (const message of messages) {
       const nonces = new Map<bigint, { d: bigint; e: bigint }>();
       for (const signer of signingSet) {
-        nonces.set(signer.id, signer.id === targetId
+        nonces.set(signer.id, signer.id === targetId && reuseTargetNonces
           ? reused
           : { d: checkedScalar(entropy), e: checkedScalar(entropy) });
       }
@@ -211,38 +246,44 @@ export async function buildRecoveryInstance(entropy: ChallengeEntropy = webEntro
 
 export async function createFrostShareRecoveryChallenge(
   entropy: ChallengeEntropy = webEntropy,
+  options: RecoveryOptions = {},
 ): Promise<StudentGame<Uint8Array>> {
-  const instance = await buildRecoveryInstance(entropy);
+  const instance = await buildRecoveryInstance(entropy, options);
+  let infoCalls = 0;
   return createBudgetedGame<Uint8Array>({
     budget: 0,
-    publicLimit: 1,
+    // The game counts info() calls itself (below), with its own message. The shared
+    // limit sits one higher, so the student never sees the shared message instead.
+    publicLimit: INFO_CALLS + 1,
     methods: {
       info: {
         counted: false,
         run(argument: unknown): WireValue {
+          infoCalls += 1;
+          if (infoCalls > INFO_CALLS) throw new Error(texts.info_once);
+          // Python's oracle.info() arrives as [], oracle.info(None) as null.
           const noArgument = argument === null
             || argument === undefined
             || (Array.isArray(argument) && argument.length === 0);
-          if (!noArgument) throw new TypeError('Call oracle.info() with no argument.');
+          if (!noArgument) throw new TypeError(texts.info_argument);
           return instance.info as unknown as WireValue;
         },
       },
     },
     parseResult(raw: unknown): Uint8Array {
       if (!(raw instanceof Uint8Array)) {
-        throw new TypeError('recover(oracle) must return bytes containing one 32-byte signing share.');
+        throw new TypeError(texts.not_bytes);
       }
-      return readBytes(raw, 'recover(oracle) result', { exact: 32 });
+      if (raw.length !== SHARE_BYTES) throw new RangeError(texts.wrong_length.replace('{length}', String(raw.length)));
+      return raw.slice();
     },
     judge(answer, log): KitJudgement {
       const candidate = leBytesToScalar(answer);
-      const matches = recoveredShareMatches(candidate, instance.verificationShare);
+      const { won, title, detail } = explainRecovery(candidate, instance.verificationShare);
       return {
-        won: matches,
-        title: matches ? 'Signing share recovered' : 'Verification share does not match',
-        detail: matches
-          ? 'The returned scalar times the Ed25519 base point equals the published verification share.'
-          : 'Return one canonical 32-byte little-endian scalar whose public point equals the target verification share.',
+        won,
+        title,
+        detail,
         record: {
           targetId: instance.info.target_id,
           sessions: SESSION_COUNT,

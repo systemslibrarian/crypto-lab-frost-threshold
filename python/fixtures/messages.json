@@ -1,0 +1,25 @@
+{
+  "source": "The words a student sees. The page (src/challenge/frost-share-recovery.ts) and the kit (oracle.py) both read this file, and both test suites check it.",
+  "info_once": "You may call oracle.info() only once in each game. Keep its result in a variable.",
+  "info_argument": "Call oracle.info() with no argument.",
+  "not_bytes": "recover(oracle) must return bytes: the 32-byte signing share, for example share.to_bytes(32, \"little\").",
+  "wrong_length": "recover(oracle) must return exactly 32 bytes, but it returned {length}. Use share.to_bytes(32, \"little\").",
+  "results": {
+    "won": {
+      "title": "Signing share recovered",
+      "detail": "Your number times the Ed25519 base point is the target signer's verification share, so it is that signer's signing share."
+    },
+    "zero": {
+      "title": "Zero is not a signing share",
+      "detail": "Your 32 bytes are the number 0. A signing share is a number from 1 to L - 1, where L is the group order in info()[\"order\"]."
+    },
+    "not_reduced": {
+      "title": "Number not reduced modulo L",
+      "detail": "Your 32 bytes, read in little-endian order, are a number of at least L, the group order in info()[\"order\"]. Reduce your number modulo L before you return it."
+    },
+    "no_match": {
+      "title": "Verification share does not match",
+      "detail": "Your number times the Ed25519 base point is not the target signer's verification share. Check your three equations, the Lagrange coefficient that you divide by, and the little-endian byte order."
+    }
+  }
+}

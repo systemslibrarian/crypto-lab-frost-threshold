@@ -27,7 +27,8 @@ The numbered exhibits are:
 5. **Aggregation & Verification** — one standard Ed25519 signature.
 6. **Any Subset Works** — distinct quorum runs, one invariant group key.
 7. **Who signed? Private versus accountable** — private FROST beside proof-of-possession-registered BLS ATS, including its framing and trusted-dealer limits.
-8. **Challenge** — write `recover(oracle) -> bytes`, solve three reused-nonce response equations, and return the target signer’s canonical 32-byte little-endian share.
+8. **Nonce attack and binding consistency** — complete nonce-pair reuse leaks the group key; replacing only R breaks verification.
+9. **Challenge** — write `recover(oracle) -> bytes` in Python: solve the three signature-share equations of a signer that reused its nonce pair, and return its signing share as 32 little-endian bytes.
 
 Several steps now include diagrams of the mechanism, not just hex: an interactive Shamir finite-field value trace in Key Generation (toggle *t−1 shares* → 97 candidate polynomials and secrets remain, vs *t shares* → one polynomial and f(0) lock in; connecting lines are only a visual guide between discrete F_97 evaluations); a hiding-vs-binding two-cell explainer in Round 1; an aggregation flow that shows the signature shares — each already carrying the live Lagrange coefficient its signer applied in Round 2, recomputed from the actual signer set — being *added* into one signature, with secret shares routed to a locked box that never feeds the aggregator, plus an in-page check that re-sums the shares mod the group order and compares the result against the `s` half of the signature the aggregator returned; and an "any subset" comparison that puts the *invariant group public key* side by side under two different signatures so you can see it is byte-for-byte identical.
 
@@ -76,11 +77,18 @@ A progress tracker, per-step "why it matters" callouts, in-step diagrams (Shamir
 
 ## Challenge and Python kit
 
-The browser Challenge uses the shared Crypto Lab Worker runner, release `2026.12.10.1`, with self-hosted Pyodide `314.0.8`. Each trial samples a fresh 3-of-5 Shamir group, target signer, complete reused nonce pair, peer nonces, and three distinct messages. The checker does not compare with a hidden scalar: it multiplies the returned canonical scalar by the Ed25519 base point and compares that point with the public verification share. Blind success is one divided by the Ed25519 subgroup order.
+The browser Challenge uses the shared Crypto Lab Worker runner, release `2026.12.10.1`, with self-hosted Pyodide `314.0.8`.
 
-The downloadable `python/` kit mirrors that contract with only the standard library. It contains `oracle.py`, `run_game.py`, a starter, the disclosed solution, a deterministic cross-language fixture, and tests. From the kit directory:
+- **What the program receives.** `oracle.info()`, once per game and with no argument, returns the group order `order`, `target_id`, `signing_set`, the target's `verification_share` and three `sessions`, each with `message`, `rho`, `challenge` and `response` (the target's signature share z). Every number is 32 bytes, little-endian.
+- **The game.** Every game makes a fresh 3-of-5 group with a trusted dealer, a fresh target signer and a fresh nonce pair (d, e), and runs three signing sessions with three different messages through the lab's own `frostSign`. The target uses the same nonce pair in all three sessions, so z = d + rho·e + c·λ·x gives three linear equations in d, e and λ·x. All secrets come from `crypto.getRandomValues`.
+- **What it must return.** The target's signing share x as exactly 32 little-endian bytes.
+- **How a game is won.** x is from 1 to L − 1 and x times the Ed25519 base point equals the public verification share. The game never compares with a hidden value. A loss says which rule failed (zero, not reduced modulo L, wrong public point). A second `info()` call, an argument, a wrong type or length, an exception or more than 4 seconds ends the run as an error, never as a win.
+- **Predicted results.** The worked solution wins 10 of 10 games. The starter (returns 0) and the control (plain Schnorr nonce-reuse algebra on two sessions, which ignores the binding nonce) win 0. A program that guesses wins with probability 1/L, about 2^-252. In the fixed version that RFC 9591 requires, a new nonce pair in every session, the same solution recovers nothing; the unit and kit tests check this.
+
+The downloadable `python/` kit plays the same game with only the standard library (Python 3.10 or newer): `oracle.py`, `run_game.py` (your program runs in a separate Python process and gets `info()` and nothing else, with the page's rules and 4-second limit), the starter, the worked solution, a fixed game that both test suites reproduce (`fixtures/recovery.json`), the game's messages shared with the page (`fixtures/messages.json`), and tests. From the kit directory:
 
 ```sh
+python3 run_game.py starters/recover.py
 python3 run_game.py solutions/three_session_recovery.py --trials 10
 python3 -m unittest discover -s tests
 ```
@@ -126,6 +134,8 @@ The research papers and specifications behind this lab: where each construction 
 Use Node24 and run `npm ci`, `cargo test --manifest-path crate/Cargo.toml`, and `npm run wasm` before TypeScript checks or the site build. The generated `pkg` module is a prerequisite; a missing module is not a failing protocol test. Tailwind4 styling requires Safari16.4+, Chrome111+ or Firefox128+.
 
 For the Challenge rollout, the verified local totals are 39 Vitest tests, 2 publication-control tests, 8 Python-kit tests, 10 Rust tests, and 25 production-browser tests. The 14 Challenge mutations and the pre-existing 8 accountable-threshold mutations were all killed and restored. The current initial HTML + entry JavaScript + CSS is 319,650 bytes raw / 100,705 bytes at gzip level 9, an increase of 103,673 raw / 30,353 gzip bytes from the recorded pre-Challenge baseline. The lazy runtime chunk plus self-hosted Pyodide assets total 13,437,874 raw / 6,308,554 gzip bytes and are not requested until first Run; the separately requested Python-kit ZIP is 21,563 bytes. These are measured build artifacts, not claims of zero overhead.
+
+After the Challenge review, `npm test` runs 44 Vitest tests, the 2 publication-control tests and the 27 Python-kit tests; the browser suite has 28 tests, and all 26 Challenge mutations (`npm run test:challenge-mutations`) are killed. The byte sizes above are from the rollout and were not measured again.
 
 `npm run deploy` requests the existing gated `deploy.yml` workflow for remote `main`; it does not upload local files. A queued request is not proof of deployment. Confirm the workflow and public site separately. The main Rust/WASM implementation is unchanged by the exhibit and CSS repairs; this build does not establish reproducibility of a previously distributed WASM binary.
 

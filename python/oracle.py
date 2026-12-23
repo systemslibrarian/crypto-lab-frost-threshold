@@ -1,14 +1,22 @@
-"""Independent standard-library oracle for the FROST Threshold Challenge.
+"""The FROST Threshold Challenge game for your own computer.
 
-This mirrors the browser contract and the Ed25519/FROST scalar equations. It is
-small teaching code, not a constant-time or production cryptography library.
+It is an independent, standard-library copy of the page's game: the same fresh
+3-of-5 group, the same three signing sessions, the same rules and the same words
+(fixtures/messages.json). Use run_game.py to play it: your program then receives
+an oracle with one method, info(), and nothing else.
+
+This is small teaching code for a classroom game, not a constant-time or
+production cryptography library.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import secrets
 from collections.abc import Iterable, Iterator
+from pathlib import Path
+from typing import NamedTuple
 
 P = 2**255 - 19
 ORDER = 2**252 + 27742317777372353535851937790883648493
@@ -19,6 +27,10 @@ BASE = (BASE_X, BASE_Y, 1, BASE_X * BASE_Y % P)
 SESSION_COUNT = 3
 THRESHOLD = 3
 PARTICIPANTS = 5
+INFO_CALLS = 1
+SHARE_BYTES = 32
+EXERCISES = ("frost-three-session-share-recovery",)
+MESSAGES = json.loads((Path(__file__).resolve().parent / "fixtures" / "messages.json").read_text(encoding="utf-8"))
 Point = tuple[int, int, int, int]
 
 
@@ -128,15 +140,46 @@ def _binding_factor(
     return int.from_bytes(_sha512(context, b"rho", transcript), "little") % ORDER
 
 
-class Oracle:
-    """One private game. Construct a new Oracle for every independent trial."""
+class Result(NamedTuple):
+    """The result of one game, as the page shows it."""
+
+    won: bool
+    title: str
+    detail: str
+    record: dict
+
+
+def explain_recovery(candidate: int, verification_share: bytes) -> tuple[bool, str, str]:
+    """Judge one answer and explain the first broken win rule in plain words."""
+    won = 0 < candidate < ORDER and public_share(candidate) == verification_share
+    if won:
+        key = "won"
+    elif candidate == 0:
+        key = "zero"
+    elif candidate >= ORDER:
+        key = "not_reduced"
+    else:
+        key = "no_match"
+    return won, MESSAGES["results"][key]["title"], MESSAGES["results"][key]["detail"]
+
+
+class FrostShareRecoveryGame:
+    """One private game. Make a new game for every independent trial.
+
+    Its only public methods are info() and finish(). run_game.py gives your
+    program info() alone, through a separate Python process.
+    """
 
     def __init__(
         self,
         scalars: Iterable[int] | None = None,
         target_index: int | None = None,
+        reuse_target_nonces: bool = True,
     ) -> None:
+        # reuse_target_nonces=False is the fixed version that RFC 9591 requires:
+        # a fresh nonce pair in every session. Only the tests use it.
         self._scalars: Iterator[int] | None = iter(scalars) if scalars is not None else None
+        self._reuse = reuse_target_nonces
         coefficients = [self._next_scalar() for _ in range(THRESHOLD)]
         self._shares = {
             identifier: sum(
@@ -191,7 +234,8 @@ class Oracle:
                 for session in sessions
             ],
         }
-        self._info_used = False
+        self._info_calls = 0
+        self._ended = False
 
     def _next_scalar(self) -> int:
         value = (
@@ -204,9 +248,11 @@ class Oracle:
         return value
 
     def _session(self, message: bytes, reused: tuple[int, int]):
+        # In the order of the signing set, as on the page: the target's reused pair,
+        # and a fresh pair for every other signer (and for the target in the fixed version).
         nonces = {
             identifier: reused
-            if identifier == self._target
+            if identifier == self._target and self._reuse
             else (self._next_scalar(), self._next_scalar())
             for identifier in self._signing_set
         }
@@ -238,7 +284,7 @@ class Oracle:
             _sha512(encode_point(group_commitment), self._group_public_key, message),
             "little",
         ) % ORDER
-        hiding, binding = reused
+        hiding, binding = nonces[self._target]
         response = (
             hiding
             + rhos[self._target] * binding
@@ -253,49 +299,77 @@ class Oracle:
             "_response": response,
         }
 
-    def info(self):
-        if self._info_used:
-            raise RuntimeError("This game publishes info exactly once.")
-        self._info_used = True
+    def _open(self) -> None:
+        if self._ended:
+            raise RuntimeError("This game has ended. Start a fresh game.")
+
+    def info(self, argument=None):
+        """The public transcript. As on the page: once per game, and no argument.
+
+        run_game.py passes oracle.info() as [] and oracle.info(None) as None.
+        """
+        self._open()
+        try:
+            self._info_calls += 1
+            if self._info_calls > INFO_CALLS:
+                raise RuntimeError(MESSAGES["info_once"])
+            if not (argument is None or (isinstance(argument, list) and not argument)):
+                raise TypeError(MESSAGES["info_argument"])
+        except Exception:
+            self._ended = True  # the first broken rule ends the game
+            raise
         return {
             **self._info,
             "signing_set": list(self._info["signing_set"]),
             "sessions": [dict(session) for session in self._info["sessions"]],
         }
 
-    def check(self, answer: bytes) -> bool:
-        if not isinstance(answer, bytes) or len(answer) != 32:
-            raise TypeError("recover must return exactly 32 bytes")
-        candidate = int.from_bytes(answer, "little")
-        return (
-            0 < candidate < ORDER
-            and public_share(candidate) == self._info["verification_share"]
+    def finish(self, answer) -> Result:
+        """Judge the program's answer: bytes, exactly 32 of them, read little-endian."""
+        self._open()
+        self._ended = True
+        if not isinstance(answer, bytes):
+            raise TypeError(MESSAGES["not_bytes"])
+        if len(answer) != SHARE_BYTES:
+            raise ValueError(MESSAGES["wrong_length"].replace("{length}", str(len(answer))))
+        won, title, detail = explain_recovery(
+            int.from_bytes(answer, "little"), self._info["verification_share"]
         )
-
-
-class FrostRecoveryOracle(Oracle):
-    """Fixture-backed compatibility wrapper used by the downloadable tests."""
-
-    def __init__(self, fixture: dict) -> None:
-        scalars = [int(value) for value in fixture["entropy_scalars"]]
-        super().__init__(scalars, int(fixture["target_index"]))
-        expected = fixture["expected"]
-        observed = {
-            "target_id": self._info["target_id"],
-            "signing_set": self._info["signing_set"],
-            "share": str(self._shares[self._target]),
-            "verification_share": self._info["verification_share"].hex(),
-            "sessions": [
-                {
-                    "rho": session["rho"].hex(),
-                    "challenge": session["challenge"].hex(),
-                    "response": session["response"].hex(),
-                }
-                for session in self._info["sessions"]
-            ],
+        record = {
+            "targetId": self._target,
+            "sessions": SESSION_COUNT,
+            "infoCalls": self._info_calls,
+            "answerBytes": len(answer),
         }
-        if observed != expected:
-            raise ValueError("fixture does not match the FROST transcript contract")
+        return Result(won, title, detail, record)
 
-    def judge(self, answer: bytes) -> tuple[bool, dict[str, int]]:
-        return self.check(answer), {"sessions": SESSION_COUNT, "answer_bytes": len(answer)}
+
+def create_game(exercise: str = EXERCISES[0], **options) -> FrostShareRecoveryGame:
+    """A fresh game with fresh secrets from the secrets module."""
+    if exercise not in EXERCISES:
+        raise ValueError(f"unknown exercise {exercise!r}; this kit has {', '.join(EXERCISES)}")
+    return FrostShareRecoveryGame(**options)
+
+
+def game_from_fixture(fixture: dict) -> FrostShareRecoveryGame:
+    """The fixed game of fixtures/recovery.json, checked against its expected transcript."""
+    scalars = [int(value) for value in fixture["entropy_scalars"]]
+    game = FrostShareRecoveryGame(scalars, int(fixture["target_index"]))
+    expected = fixture["expected"]
+    observed = {
+        "target_id": game._info["target_id"],
+        "signing_set": game._info["signing_set"],
+        "share": str(game._shares[game._target]),
+        "verification_share": game._info["verification_share"].hex(),
+        "sessions": [
+            {
+                "rho": session["rho"].hex(),
+                "challenge": session["challenge"].hex(),
+                "response": session["response"].hex(),
+            }
+            for session in game._info["sessions"]
+        ],
+    }
+    if observed != expected:
+        raise ValueError("fixture does not match the FROST transcript contract")
+    return game

@@ -1,15 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ed25519 } from '@noble/curves/ed25519.js';
 
 import fixture from '../../python/fixtures/recovery.json';
+import messages from '../../python/fixtures/messages.json';
 import {
   ED25519_ORDER,
+  INFO_CALLS,
   SESSION_COUNT,
+  SHARE_BYTES,
   buildRecoveryInstance,
   createFrostShareRecoveryChallenge,
   determinant3,
+  explainRecovery,
   leBytesToScalar,
   recoveredShareMatches,
   scalarToLe32,
+  webEntropy,
   type ChallengeEntropy,
   type RecoveryInfo,
 } from './frost-share-recovery';
@@ -38,6 +44,51 @@ function infoOracle(game: Awaited<ReturnType<typeof createFrostShareRecoveryChal
   if (!info) throw new Error('info oracle missing');
   return info;
 }
+
+const L = ED25519_ORDER;
+const modL = (value: bigint): bigint => ((value % L) + L) % L;
+function power(base: bigint, exponent: bigint): bigint {
+  let result = 1n;
+  let square = modL(base);
+  for (let rest = exponent; rest > 0n; rest >>= 1n) {
+    if (rest & 1n) result = modL(result * square);
+    square = modL(square * square);
+  }
+  return result;
+}
+const inverse = (value: bigint): bigint => power(value, L - 2n);
+function lagrange(info: RecoveryInfo): bigint {
+  const i = BigInt(info.target_id);
+  return info.signing_set
+    .map(BigInt)
+    .filter((j) => j !== i)
+    .reduce((product, j) => modL(product * j * inverse(j - i)), 1n);
+}
+const numbers = (info: RecoveryInfo) => info.sessions.map((session) => ({
+  rho: leBytesToScalar(session.rho),
+  c: leBytesToScalar(session.challenge),
+  z: leBytesToScalar(session.response),
+}));
+
+/** The worked solution's idea, written again here: three equations in d, e and lambda * x (Cramer's rule). */
+function threeSessionSolution(info: RecoveryInfo): bigint {
+  const rows = numbers(info);
+  type Row = readonly [bigint, bigint, bigint];
+  const matrix = rows.map(({ rho, c }) => [1n, rho, c] as Row) as unknown as [Row, Row, Row];
+  const replaced = rows.map(({ rho, z }) => [1n, rho, z] as Row) as unknown as [Row, Row, Row];
+  const weighted = modL(determinant3(replaced) * inverse(determinant3(matrix)));
+  return modL(weighted * inverse(lagrange(info)));
+}
+
+/** The control: plain Schnorr nonce reuse on two sessions, which forgets the binding nonce e. */
+function twoSessionControl(info: RecoveryInfo): bigint {
+  const [first, second] = numbers(info) as unknown as [{ c: bigint; z: bigint }, { c: bigint; z: bigint }];
+  return modL((first.z - second.z) * inverse((first.c - second.c) * lagrange(info)));
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('FROST three-session share recovery contract', () => {
   it('independently reproduces the Python fixture transcript', async () => {
@@ -108,6 +159,11 @@ describe('FROST three-session share recovery contract', () => {
     expect(keys).not.toContain('e');
     expect(keys).not.toContain('hiding_nonce');
     expect(keys).not.toContain('binding_nonce');
+    // No published value is the share (87), the reused nonce pair (14, 15) or lambda times the share.
+    const lambda = 3n * 4n * power((3n - 2n) * (4n - 2n), L - 2n);
+    const secrets = new Set([87n, 14n, 15n, modL(lambda * 87n)].map((value) => hex(scalarToLe32(value))));
+    const published = [info.order, info.verification_share, ...info.sessions.flatMap((session) => [session.rho, session.challenge, session.response])];
+    expect(published.map(hex).filter((value) => secrets.has(value))).toEqual([]);
   });
 
   it('rejects wrong return shapes and a repeated public-info call', async () => {
@@ -118,8 +174,112 @@ describe('FROST three-session share recovery contract', () => {
     const game = await createFrostShareRecoveryChallenge(fixtureEntropy());
     const info = infoOracle(game);
     await info(undefined);
-    await expect(info(null)).rejects.toThrow(/at most 1 calls/);
+    await expect(info(null)).rejects.toThrow(messages.info_once);
+    expect(INFO_CALLS).toBe(1);
+    await expect(game.finish(new Uint8Array(32))).rejects.toThrow(/has ended/);
     expect(() => game.parseResult(new Uint8Array(31))).toThrow(/exactly 32 bytes/);
     expect(() => game.parseResult('87')).toThrow(/must return bytes/);
+    expect(SHARE_BYTES).toBe(32);
+    for (const length of [0, 31, 33]) {
+      expect(() => game.parseResult(new Uint8Array(length))).toThrow(messages.wrong_length.replace('{length}', String(length)));
+    }
+    // A Python list of 32 numbers arrives as an array, not as bytes: the kit refuses it too.
+    expect(() => game.parseResult(Array.from({ length: 32 }, () => 0))).toThrow(messages.not_bytes);
+    expect(() => game.parseResult(87)).toThrow(messages.not_bytes);
+    expect(() => game.parseResult({ share: new Uint8Array(32) })).toThrow(messages.not_bytes);
+    const copy = new Uint8Array(32).fill(7);
+    const parsed = game.parseResult(copy);
+    copy[0] = 0;
+    expect(parsed[0]).toBe(7);
+  });
+
+  it('accepts oracle.info() as [], null or undefined only', async () => {
+    for (const argument of [[], null, undefined]) {
+      const game = await createFrostShareRecoveryChallenge(fixtureEntropy());
+      await expect(infoOracle(game)(argument)).resolves.toMatchObject({ target_id: fixture.expected.target_id });
+    }
+    for (const argument of [0, 1, 'x', [0], [null], {}]) {
+      const game = await createFrostShareRecoveryChallenge(fixtureEntropy());
+      await expect(infoOracle(game)(argument)).rejects.toThrow(messages.info_argument);
+      await expect(game.finish(new Uint8Array(32))).rejects.toThrow(/has ended/);
+    }
+  });
+
+  it('solution logic wins fresh games; the two-session control and the fixed version lose', async () => {
+    for (let index = 0; index < 3; index += 1) {
+      const { info, verificationShare } = await buildRecoveryInstance();
+      expect(recoveredShareMatches(threeSessionSolution(info), verificationShare)).toBe(true);
+      expect(recoveredShareMatches(twoSessionControl(info), verificationShare)).toBe(false);
+    }
+    // The fixed version that RFC 9591 requires: a fresh nonce pair in every session.
+    // The same three equations then have seven unknowns, and the solution fails.
+    for (let index = 0; index < 2; index += 1) {
+      const fixed = await buildRecoveryInstance(webEntropy, { reuseTargetNonces: false });
+      expect(fixed.info.sessions).toHaveLength(3);
+      expect(recoveredShareMatches(threeSessionSolution(fixed.info), fixed.verificationShare)).toBe(false);
+    }
+    // And on the fixture: the solution finds share 87, the control does not.
+    const { info } = await buildRecoveryInstance(fixtureEntropy());
+    expect(threeSessionSolution(info)).toBe(BigInt(fixture.expected.share));
+    expect(twoSessionControl(info)).not.toBe(BigInt(fixture.expected.share));
+  });
+
+  it('draws every secret with crypto.getRandomValues and gives every game fresh values', async () => {
+    const draws = vi.spyOn(globalThis.crypto, 'getRandomValues');
+    const first = await buildRecoveryInstance();
+    // 3 coefficients, the reused pair and two peers' pairs in three sessions: at least 17 scalars
+    // of 32 bytes, and one byte for the target. (Other code also draws 16-byte values.)
+    const sizes = draws.mock.calls.map(([array]) => (array as Uint8Array).length);
+    expect(sizes.filter((size) => size === 32).length).toBeGreaterThanOrEqual(17);
+    expect(sizes.filter((size) => size === 1).length).toBeGreaterThanOrEqual(1);
+    const second = await buildRecoveryInstance();
+    expect(hex(first.verificationShare)).not.toBe(hex(second.verificationShare));
+    expect(hex(first.info.sessions[0]!.response)).not.toBe(hex(second.info.sessions[0]!.response));
+    draws.mockRestore();
+    const targets = new Set<number>();
+    for (let index = 0; index < 40; index += 1) targets.add(webEntropy.index(5));
+    expect(targets.size).toBeGreaterThan(1);
+  });
+
+  it('rejects biased or non-canonical entropy', async () => {
+    // 255 lies above the last whole multiple of 5 below 256 and must be drawn again.
+    const bytes = [255, 7];
+    vi.spyOn(globalThis.crypto, 'getRandomValues').mockImplementation(<T extends ArrayBufferView | null>(array: T): T => {
+      (array as unknown as Uint8Array).fill(bytes.shift() ?? 0);
+      return array;
+    });
+    expect(webEntropy.index(5)).toBe(2);
+    vi.restoreAllMocks();
+    for (const bad of [0n, ED25519_ORDER, ED25519_ORDER + 5n]) {
+      const entropy: ChallengeEntropy = { scalar: () => bad, index: () => 0 };
+      await expect(buildRecoveryInstance(entropy)).rejects.toThrow(/non-canonical scalar/);
+    }
+    await expect(buildRecoveryInstance({ scalar: () => 11n, index: () => 5 })).rejects.toThrow(/participant index/);
+    expect(() => webEntropy.index(0)).toThrow(RangeError);
+    expect(() => webEntropy.index(257)).toThrow(RangeError);
+  });
+
+  it('explains each broken win rule with the shared texts and keeps a record', async () => {
+    const { verificationShare } = await buildRecoveryInstance(fixtureEntropy());
+    const share = BigInt(fixture.expected.share);
+    const cases: [bigint, keyof typeof messages.results][] = [
+      [share, 'won'],
+      [0n, 'zero'],
+      [ED25519_ORDER, 'not_reduced'],
+      [share + ED25519_ORDER, 'not_reduced'],
+      [(1n << 256n) - 1n, 'not_reduced'],
+      [share + 1n, 'no_match'],
+      [ED25519_ORDER - share, 'no_match'],
+    ];
+    for (const [value, key] of cases) {
+      expect(explainRecovery(value, verificationShare)).toEqual({ won: key === 'won', ...messages.results[key] });
+      const game = await createFrostShareRecoveryChallenge(fixtureEntropy());
+      await infoOracle(game)([]);
+      const outcome = await game.finish(game.parseResult(scalarToLe32(value)));
+      expect(outcome).toMatchObject({ won: key === 'won', ...messages.results[key] });
+      expect(outcome.record).toEqual({ targetId: 2, sessions: 3, infoCalls: 1, answerBytes: 32 });
+    }
+    // The page's verification share is the real public point of share 87, computed here with noble directly.
+    expect(hex(verificationShare)).toBe(hex(ed25519.Point.BASE.multiply(share).toBytes()));
   });
 });

@@ -2110,6 +2110,27 @@ html[data-theme='light'] .ats-size-table td {
 	--student-accent: #67e8f9;
 	--student-accent-hover: #a5f3fc;
 	--student-accent-ink: #083344;
+	/* Neutral result boxes in the page's slate colours instead of the shared warm grey. */
+	--student-neutral: #94a3b8;
+	--student-neutral-bg: #1e293b;
+	/* The page's own fonts, and the panel drawn as a card like the exhibits above it. */
+	--student-display: 'Space Grotesk', sans-serif;
+	--student-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+	border: 1px solid rgba(148, 163, 184, 0.32);
+	border-radius: 20px;
+	padding: 1.75rem 1.5rem;
+}
+
+@media (max-width: 600px) {
+	#challenge.student-workspace {
+		padding: 1.25rem 1rem;
+	}
+}
+
+/* Code fonts draw ->, <= and == as one sign that a beginner cannot type. */
+#challenge,
+#challenge :is(#student-code, input, select, pre, code) {
+	font-variant-ligatures: none;
 }
 
 #challenge.student-workspace .action-btn.primary {

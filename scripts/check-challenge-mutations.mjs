@@ -18,6 +18,11 @@ const winOwner = 'checks every win condition fail closed';
 const sessionOwner = 'publishes exactly three distinct non-singular equations for a target inside the quorum';
 const publicOwner = 'exposes public transcript fields without a signing share or nonce scalar';
 const schemaOwner = 'rejects wrong return shapes and a repeated public-info call';
+const argumentOwner = 'accepts oracle.info() as [], null or undefined only';
+const solutionOwner = 'solution logic wins fresh games; the two-session control and the fixed version lose';
+const randomOwner = 'draws every secret with crypto.getRandomValues and gives every game fresh values';
+const entropyOwner = 'rejects biased or non-canonical entropy';
+const explainOwner = 'explains each broken win rule with the shared texts and keeps a record';
 
 const mutations = [
   ['zero scalar accepted', 'if (candidate <= 0n) return false;', 'if (candidate < 0n) return false;', winOwner],
@@ -30,16 +35,68 @@ const mutations = [
   ],
   [
     '31-byte recovery accepted',
-    "readBytes(raw, 'recover(oracle) result', { exact: 32 })",
-    "readBytes(raw, 'recover(oracle) result', { min: 31, max: 32 })",
+    'if (raw.length !== SHARE_BYTES) throw',
+    'if (raw.length < SHARE_BYTES - 1 || raw.length > SHARE_BYTES) throw',
     schemaOwner,
   ],
-  ['second public info call accepted', 'publicLimit: 1,', 'publicLimit: 2,', schemaOwner],
+  [
+    'second public info call accepted',
+    'if (infoCalls > INFO_CALLS) throw new Error(texts.info_once);',
+    'if (infoCalls > INFO_CALLS + 1) throw new Error(texts.info_once);',
+    schemaOwner,
+  ],
   [
     'nonempty info argument accepted',
-    "if (!noArgument) throw new TypeError('Call oracle.info() with no argument.');",
-    "if (false && !noArgument) throw new TypeError('Call oracle.info() with no argument.');",
+    'if (!noArgument) throw new TypeError(texts.info_argument);',
+    'if (false && !noArgument) throw new TypeError(texts.info_argument);',
+    argumentOwner,
+  ],
+  ['oracle.info(None) refused although the page sends it as null', 'const noArgument = argument === null', 'const noArgument = false', argumentOwner],
+  [
+    'a Python list of numbers accepted as the answer',
+    'if (!(raw instanceof Uint8Array)) {',
+    'if (Array.isArray(raw)) raw = Uint8Array.from(raw as number[]);\n      if (!(raw instanceof Uint8Array)) {',
     schemaOwner,
+  ],
+  ['answer not copied before judging', 'return raw.slice();', 'return raw;', schemaOwner],
+  [
+    'target signer gets a fresh nonce pair in every session',
+    'signer.id === targetId && reuseTargetNonces',
+    'signer.id === targetId && !reuseTargetNonces',
+    solutionOwner,
+  ],
+  [
+    'fixed version still reuses the nonce pair',
+    'signer.id === targetId && reuseTargetNonces',
+    'signer.id === targetId && (reuseTargetNonces || true)',
+    solutionOwner,
+  ],
+  [
+    'secrets drawn with Math.random',
+    'const candidate = leBytesToScalar(crypto.getRandomValues(new Uint8Array(32)));',
+    'const candidate = leBytesToScalar(Uint8Array.from({ length: 32 }, () => Math.floor(Math.random() * 256)));',
+    randomOwner,
+  ],
+  ['biased target index (no rejection)', 'if (candidate < ceiling) return candidate % limit;', 'if (candidate < ceiling + 256) return candidate % limit;', entropyOwner],
+  [
+    'zero or out-of-range entropy accepted',
+    'if (value <= 0n || value >= ED25519_ORDER) throw',
+    'if (value < 0n) throw',
+    entropyOwner,
+  ],
+  ['zero explained as a mismatch', 'if (candidate === 0n) return { won, ...texts.results.zero };', 'if (candidate === 0n) return { won, ...texts.results.no_match };', explainOwner],
+  [
+    'unreduced number explained as a mismatch',
+    'if (candidate >= ED25519_ORDER) return { won, ...texts.results.not_reduced };',
+    'if (candidate >= ED25519_ORDER) return { won, ...texts.results.no_match };',
+    explainOwner,
+  ],
+  ['winning title shown for every answer', 'if (won) return { won, ...texts.results.won };', 'if (true) return { won, ...texts.results.won };', explainOwner],
+  [
+    'record miscounts the info calls',
+    "infoCalls: log.filter((entry) => entry.method === 'info').length,",
+    "infoCalls: log.filter((entry) => entry.method === 'info').length - 1,",
+    explainOwner,
   ],
   ['two sessions advertised as sufficient', 'export const SESSION_COUNT = 3;', 'export const SESSION_COUNT = 2;', sessionOwner],
   [
