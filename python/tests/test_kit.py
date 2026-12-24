@@ -241,6 +241,8 @@ class GameTests(unittest.TestCase):
         self.assertEqual(EXERCISES, ("frost-three-session-share-recovery",))
         with self.assertRaises(ValueError):
             create_game("another-exercise")
+        with self.assertRaisesRegex(ValueError, "target index"):
+            FrostShareRecoveryGame(VALUES, target_index=5)
         for key in ("info_once", "info_argument", "not_bytes", "wrong_length"):
             self.assertIsInstance(MESSAGES[key], str)
         self.assertEqual(set(MESSAGES["results"]), {"won", "zero", "not_reduced", "no_match"})
