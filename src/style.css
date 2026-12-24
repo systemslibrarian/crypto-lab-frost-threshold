@@ -2333,6 +2333,10 @@ html[data-theme='light'] .ats-size-table td {
 	color: var(--accent);
 }
 
+/* Between a phone and a desktop, nine in one row would cut the longest words at the cell edge. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .exhibit-strip > ol { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
 	.exhibit-strip > ol {
 		grid-auto-flow: row;
