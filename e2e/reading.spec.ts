@@ -24,3 +24,13 @@ test('Further reading is initially visible outside main with pinned sources and 
     await expect(link).toHaveText(`doi:${href!.replace('https://doi.org/', '')}`);
   }
 });
+
+test('the old address #lecture-reading still lands on Further reading, under the top bar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#lecture-reading');
+  await expect(page).toHaveURL(/#further-reading$/);
+  await expect(page.locator('#further-reading-title')).toBeInViewport();
+  const bar = (await page.locator('.cl-topbar').boundingBox())!;
+  const section = (await page.locator('#further-reading').boundingBox())!;
+  expect(section.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+});

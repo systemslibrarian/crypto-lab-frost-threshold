@@ -2345,8 +2345,9 @@ html[data-theme='light'] .ats-size-table td {
 	}
 }
 
-/* Strip targets stop just under the sticky top bar. */
+/* Strip targets and Further reading stop just under the sticky top bar. */
 .shell > .exhibit[id],
-#challenge {
+#challenge,
+#further-reading {
 	scroll-margin-top: 5rem;
 }

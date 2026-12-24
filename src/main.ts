@@ -668,3 +668,15 @@ const canonicalizeChallengeHash = (): void => {
 };
 canonicalizeChallengeHash();
 window.addEventListener('hashchange', canonicalizeChallengeHash);
+
+/** Lands a link to Further reading, and to #lecture-reading, the address the section had
+ * before. #app is drawn above it after the page loads, so the browser cannot land it alone. */
+const landOnFurtherReading = (): void => {
+  if (window.location.hash === '#lecture-reading') {
+    history.replaceState(null, '', `${window.location.pathname}${window.location.search}#further-reading`);
+  }
+  if (window.location.hash !== '#further-reading') return;
+  document.querySelector<HTMLElement>('#further-reading')?.scrollIntoView({ block: 'start' });
+};
+landOnFurtherReading();
+window.addEventListener('hashchange', landOnFurtherReading);
