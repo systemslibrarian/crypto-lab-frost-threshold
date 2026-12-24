@@ -123,6 +123,18 @@ The research papers and specifications behind this lab: where each construction 
 
 <!-- END GENERATED RELATED DEMOS -->
 
+### How the related labs connect to this one
+
+- [crypto-lab-gg20-wallet](https://systemslibrarian.github.io/crypto-lab-gg20-wallet/) — threshold ECDSA, the harder secp256k1 cousin of threshold Schnorr.
+- [crypto-lab-threshold-mldsa](https://systemslibrarian.github.io/crypto-lab-threshold-mldsa/) — distributed post-quantum signing with threshold ML-DSA.
+- [crypto-lab-vss-gate](https://systemslibrarian.github.io/crypto-lab-vss-gate/) — Feldman/Pedersen verifiable secret sharing, the keygen layer under FROST.
+- [crypto-lab-shamir-gate](https://systemslibrarian.github.io/crypto-lab-shamir-gate/) — Shamir secret sharing and Lagrange interpolation fundamentals.
+- [crypto-lab-ed25519-forge](https://systemslibrarian.github.io/crypto-lab-ed25519-forge/) — the single-party Ed25519 signature FROST aggregates into.
+- [crypto-lab-pulse-chain](https://systemslibrarian.github.io/crypto-lab-pulse-chain/) — private threshold BLS whose quorums produce one byte-identical group signature with no signer bitmap.
+- [crypto-lab-musig-gate](https://systemslibrarian.github.io/crypto-lab-musig-gate/) — multisignature indistinguishability and the need to retain signer records elsewhere.
+- [crypto-lab-pairing-gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/) — pairing equations, rogue keys, and proof-of-possession registration.
+- [crypto-lab-shamir-vs-frost](https://systemslibrarian.github.io/crypto-lab-shamir-vs-frost/) — reconstructing a shared secret versus producing a threshold signature without reconstructing it.
+
 ---
 
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
