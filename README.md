@@ -45,7 +45,7 @@ The "Nonce attack and binding consistency" section contains a live nonce-reuse a
 - **Weak randomness for nonces.** Predictable Round 1 nonces undermine the whole scheme, since Schnorr security rests on unique, unpredictable nonces.
 
 ## Real-World Usage
-- **RFC 9591** standardizes FROST, giving interoperable two-round threshold Schnorr signing for implementers.
+- [**RFC 9591**](https://www.rfc-editor.org/rfc/rfc9591.html#section-1) is the CFRG’s informational specification for two-round threshold Schnorr signing. It leaves distributed key generation out of scope and describes trusted-dealer setup in Appendix C.
 - **Cryptocurrency custody and wallets** use threshold Schnorr so that spending requires a t-of-n quorum rather than one exposed private key.
 - **Bitcoin Taproot / BIP-340 Schnorr** makes FROST-style threshold signatures attractive because the aggregate output is an ordinary on-chain Schnorr signature with no special script.
 - **Reference implementations** such as the Zcash Foundation's `frost` crates provide audited libraries that production systems build on.
