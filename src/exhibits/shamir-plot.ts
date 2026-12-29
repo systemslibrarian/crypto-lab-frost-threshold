@@ -78,10 +78,10 @@ export const ghostPolynomialsForShownPoints = (
 
 // Plot geometry
 const W = 460;
-const H = 260;
+const H = 274;
 const PAD_L = 40;
 const PAD_R = 16;
-const PAD_T = 16;
+const PAD_T = 30; // room above the plot for the f(0) label, clear of every point label
 const PAD_B = 34;
 const X_MAX = 8; // show x from 0..8 (participant ids are 1..n<=7)
 const Y_MAX = SHAMIR_FIELD_P; // 0..96
@@ -148,7 +148,7 @@ export const renderShamirPlot = (session: FrostSession, revealAll: boolean): str
           return `<circle cx="${sx(0)}" cy="${sy(secret)}" r="5" class="sp-secret-unknown" />`;
         })
         .join('')}
-       <text x="${sx(0) + 8}" y="${PAD_T + 12}" class="sp-secret-lbl sp-secret-lbl-q">possible f(0) values</text>`;
+       <text x="${sx(0) + 8}" y="12" class="sp-secret-lbl sp-secret-lbl-q">possible f(0) values</text>`;
 
   // When under threshold, draw several ghost traces that ALL pass through the
   // shown points but disagree at x=0 — the visual proof that fewer than t points
