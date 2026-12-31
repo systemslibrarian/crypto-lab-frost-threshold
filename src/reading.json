@@ -66,7 +66,7 @@
     "linkLabel": "Official source (no DOI)",
     "noDoiReason": "IACR ePrint report 2026/563, a 2026 preprint; the Master Catalog row (CL2108) carries no DOI.",
     "catalogId": "CL2108",
-    "checkedUtc": "2026-12-13",
-    "note": "Nonce attack and binding consistency: The current record says its proposed capacity optimization is forgeable and that a repaired construction is planned; it is context, not the nonce-reuse attack run here."
+    "checkedUtc": "2026-12-31",
+    "note": "Nonce attack and binding consistency: The paper shows the natural k-for-k capacity generalization is insecure even for k = 2 and proves a (k+1)-for-k construction secure in the generic group and random oracle models; it is context, not the nonce-reuse attack run here."
   }
 ]

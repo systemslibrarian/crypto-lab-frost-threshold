@@ -1,168 +1,168 @@
 {
-  "recordedAt": "2026-12-23T17:19:36.852Z",
+  "recordedAt": "2026-12-31T07:36:36.406Z",
   "source": "src/challenge/frost-share-recovery.ts",
   "baselinePassed": true,
-  "baselineArtifactSha256": "c8fa992c47b6bf1a8c3622bc9542624eca137f5f466e87b1612cb83dbd8f5023",
+  "baselineArtifactSha256": "1cd27248e70e0f97a537b1b8591eba487f59d936dae6448756491eed33497322",
   "sourceSha256": "fccab2c412b9f9f2c2a2b2e1e674f29f8d4434c2c32f08c266f90cd8eb0c9f29",
   "mutations": [
     {
       "name": "zero scalar accepted",
       "owner": "checks every win condition fail closed",
-      "mutantArtifactSha256": "2c76c5c35cb2c36b3353dd3064d48904dd6f5b74e4c9b9295f3fb5e809562d0c",
+      "mutantArtifactSha256": "7a88a14006afcb739eb133881c5c5c56f92687a21dd27d553f2c01f40a956154",
       "killed": true
     },
     {
       "name": "group order accepted as canonical",
       "owner": "checks every win condition fail closed",
-      "mutantArtifactSha256": "91faded34956756f5d8f6a8555eabee0d1f007ced19a2b7ce779df9be5c2377f",
+      "mutantArtifactSha256": "30eb62e84fe86cc7e13bf379292259277f91bac9fd87b8e41ac9f79dada49868",
       "killed": true
     },
     {
       "name": "public-point comparison bypassed",
       "owner": "checks every win condition fail closed",
-      "mutantArtifactSha256": "e56eb14ae918b48ce9946029394ad4b411847bd0db51f4013b63e803d7f4fcac",
+      "mutantArtifactSha256": "99faafe0cf95180e413a19b770d60db15b103e2476e64e358fb1723ec7ddce30",
       "killed": true
     },
     {
       "name": "31-byte recovery accepted",
       "owner": "rejects wrong return shapes and a repeated public-info call",
-      "mutantArtifactSha256": "5840b5eb37e71ed844acddbdefbfe952bca546706ce652fd79fea2dcbc8b76b8",
+      "mutantArtifactSha256": "22fbb7bb46c00a6c289f5e17ae5f67e982684f6c948edc4d6c954e5aa5f66cee",
       "killed": true
     },
     {
       "name": "second public info call accepted",
       "owner": "rejects wrong return shapes and a repeated public-info call",
-      "mutantArtifactSha256": "0d505e73e0f30b987e338b61bc1bfcc00ad48f5787924d0df50a6bb44e0f78cd",
+      "mutantArtifactSha256": "1ca674b94d6722c4add4b9752c8d08d86a012d8b01043a8594bb0cc2813d4011",
       "killed": true
     },
     {
       "name": "nonempty info argument accepted",
       "owner": "accepts oracle.info() as [], null or undefined only",
-      "mutantArtifactSha256": "f0fd797bf50b408087a975f6c96b58df169683ce55cb747100c5e80476a2fa10",
+      "mutantArtifactSha256": "4b82ea924bfea58c3bbaa38b88f36b05af254c6e7619d3edde7ab7342c461c55",
       "killed": true
     },
     {
       "name": "oracle.info(None) refused although the page sends it as null",
       "owner": "accepts oracle.info() as [], null or undefined only",
-      "mutantArtifactSha256": "58c384f4c66f40d36c84b19d6c449b71c452bb3cad1b91a0e8da2b11cc5a9305",
+      "mutantArtifactSha256": "b1468255ddc8ffe3fa6d5ee42d115a9f3fdf9bdb3a68624ff5fece2b178105c1",
       "killed": true
     },
     {
       "name": "a Python list of numbers accepted as the answer",
       "owner": "rejects wrong return shapes and a repeated public-info call",
-      "mutantArtifactSha256": "32e00669217e2ef28913d4f1d1d19abe16a4762d6fe03a9719026ad5cb2a41b9",
+      "mutantArtifactSha256": "eb0c78677b97367acb813c8d4f5e1edd774464264af21d210fbe5cad0bc8af96",
       "killed": true
     },
     {
       "name": "answer not copied before judging",
       "owner": "rejects wrong return shapes and a repeated public-info call",
-      "mutantArtifactSha256": "71cbc13e676162da5da4a9cb47be62ef072d9f6e6f86094719cfc72d2d241aaa",
+      "mutantArtifactSha256": "f75971dd895e48c8617c8fb2761ec26b077832ea2131d02b9d9e69cc37e3ee7f",
       "killed": true
     },
     {
       "name": "target signer gets a fresh nonce pair in every session",
       "owner": "solution logic wins fresh games; the two-session control and the fixed version lose",
-      "mutantArtifactSha256": "b1c25dea370c8a7194eff13066052bdd2f831b24c5831501c644eadfb72691ad",
+      "mutantArtifactSha256": "b85a967abb2d0104ef35cd34abee1b2a7bbadffd51b9665cfa6d3ffebfb0a887",
       "killed": true
     },
     {
       "name": "fixed version still reuses the nonce pair",
       "owner": "solution logic wins fresh games; the two-session control and the fixed version lose",
-      "mutantArtifactSha256": "3223ce938d079fa92258205d9f83172e52aa403416cac104b0e093d2f499343e",
+      "mutantArtifactSha256": "8516b879b47279eaa678f1f78f85669b42fce67a0efa787f5e40883e26b618d9",
       "killed": true
     },
     {
       "name": "secrets drawn with Math.random",
       "owner": "draws every secret with crypto.getRandomValues and gives every game fresh values",
-      "mutantArtifactSha256": "726263b6adc88ea812bee28a3ea3d5d6d2a69138bc998f441d1508aae236bed3",
+      "mutantArtifactSha256": "154497bc70534b415c3ff29adcab00d0293af527a566bb147cd5fc595e4da4d1",
       "killed": true
     },
     {
       "name": "biased target index (no rejection)",
       "owner": "rejects biased or non-canonical entropy",
-      "mutantArtifactSha256": "c8e3d8a0c5b05f41e3ca700741811050a8e05b2f46b49307201848a97e53ddfe",
+      "mutantArtifactSha256": "248317a17602611d9b2947bd1f90b36697bcb5b936d5ed326d1005ebcc35c6ed",
       "killed": true
     },
     {
       "name": "zero or out-of-range entropy accepted",
       "owner": "rejects biased or non-canonical entropy",
-      "mutantArtifactSha256": "4a9aae1ac9b85f088f2c2a0ebfa00d2fde55b510a913f6d837976404f7e9d745",
+      "mutantArtifactSha256": "e27aefde67ed9e48da68e193c79000f54190539b14a3d26a0d47497207f1502f",
       "killed": true
     },
     {
       "name": "zero explained as a mismatch",
       "owner": "explains each broken win rule with the shared texts and keeps a record",
-      "mutantArtifactSha256": "ed8150c2d2f523608ff38fe0e19d40cfdc124cf531966f4ee3c6dd82c8525222",
+      "mutantArtifactSha256": "3612b63f9341522a959bbef71d2ddafce1b0f2fb1a673cbe6a07b05e9fb5a34c",
       "killed": true
     },
     {
       "name": "unreduced number explained as a mismatch",
       "owner": "explains each broken win rule with the shared texts and keeps a record",
-      "mutantArtifactSha256": "ba68bfb973eb6e2131d29895dc9dc8869427368eacf77433c5f56f51032df437",
+      "mutantArtifactSha256": "226cee50fb1961b2cd61740ed3a2a4feb06f41898785f60f8b2289fbadbc3941",
       "killed": true
     },
     {
       "name": "winning title shown for every answer",
       "owner": "explains each broken win rule with the shared texts and keeps a record",
-      "mutantArtifactSha256": "93a4dd675c37f776411ad9224383fe93683d3a1ff3181b008c72a7991aa9a719",
+      "mutantArtifactSha256": "149597270e35c2fcc7e121cc85c3c62a1db70b49a220a528ff60252a85560f5d",
       "killed": true
     },
     {
       "name": "record miscounts the info calls",
       "owner": "explains each broken win rule with the shared texts and keeps a record",
-      "mutantArtifactSha256": "c217904c2f5e765746c6d08f0658761197ea51b8c93bddde4208f279f52646b4",
+      "mutantArtifactSha256": "39c4e34cfc7aed103fefb018538327a974a40f09a1db81fe7a6193a6ea12177c",
       "killed": true
     },
     {
       "name": "two sessions advertised as sufficient",
       "owner": "publishes exactly three distinct non-singular equations for a target inside the quorum",
-      "mutantArtifactSha256": "0e7bfa042c2c7665c69ffbb3fa68c6973ee50a794bccc93d81ef6b3fd66a46ae",
+      "mutantArtifactSha256": "2fd84a22e092f47f3362c0a9e09a4d005430fd12f6c6bcd857564f3e5a1fe9f7",
       "killed": true
     },
     {
       "name": "singular determinant accepted",
       "owner": "publishes exactly three distinct non-singular equations for a target inside the quorum",
-      "mutantArtifactSha256": "4fc48200bc560c94eaa33c92dfbea51050f7c6bf7abdac62288b179bb567953a",
+      "mutantArtifactSha256": "14ded16904de81e4634173bcfb579449c20bf4e66ab5fd3b6ed6a4d8a0dccb47",
       "killed": true
     },
     {
       "name": "duplicate messages accepted",
       "owner": "publishes exactly three distinct non-singular equations for a target inside the quorum",
-      "mutantArtifactSha256": "23e3f07287e1547fd39a2ad08d3b448e5cd24b45114d6cd1ff3843999b626341",
+      "mutantArtifactSha256": "2e328bd84125663e44c7613512b962431441ecf0ff5dc5c32bb8093dfc1cb518",
       "killed": true
     },
     {
       "name": "target omitted from published signing set",
       "owner": "publishes exactly three distinct non-singular equations for a target inside the quorum",
-      "mutantArtifactSha256": "7bb395649b66227bf82ba37623959a6d74ca5bd6e2c99755c37fb3d88f544f53",
+      "mutantArtifactSha256": "7de0094690b57be1dac33b507efbeaa46f06447b2199de0cb23248582e496b81",
       "killed": true
     },
     {
       "name": "binding factor removed from transcript",
       "owner": "independently reproduces the Python fixture transcript",
-      "mutantArtifactSha256": "1270d6def3eec25447a28a550c530d461cf14229833790236712e8cc56f1a001",
+      "mutantArtifactSha256": "2a3903196257ba060a43cfdd07cca958d2e514ad69236a3516bc6a65619fb15f",
       "killed": true
     },
     {
       "name": "group order reduced as a scalar",
       "owner": "publishes exactly three distinct non-singular equations for a target inside the quorum",
-      "mutantArtifactSha256": "13040b2d9f07493128c5dcaa0e8c394b93cc77834cddd8b0c1a668e466092cc4",
+      "mutantArtifactSha256": "61d0de8948b7e2a1be2f2424e6c224f163e807ed77e09a896d6aade9a397f489",
       "killed": true
     },
     {
       "name": "wrong public point substituted for verification share",
       "owner": "independently reproduces the Python fixture transcript",
-      "mutantArtifactSha256": "13cafdc96da1df820feea46d18d20d92b957fb2248793ea919129eb0186dd75f",
+      "mutantArtifactSha256": "18c395b37b6ad6731df427dc96ae71ae05b4f9501d4e1efd822e1f1c1a26e512",
       "killed": true
     },
     {
       "name": "secret share leaked through curve field",
       "owner": "exposes public transcript fields without a signing share or nonce scalar",
-      "mutantArtifactSha256": "54100f826feb89227824d8af191b0a36c8ed8e72bdabf21cef2a233f2233142a",
+      "mutantArtifactSha256": "3f5fc437c06a453f1383c890dd8a52c25238f4c52c8a33a47f68eda23500b11c",
       "killed": true
     }
   ],
   "restored": true,
-  "restoredArtifactSha256": "c8fa992c47b6bf1a8c3622bc9542624eca137f5f466e87b1612cb83dbd8f5023",
+  "restoredArtifactSha256": "1cd27248e70e0f97a537b1b8591eba487f59d936dae6448756491eed33497322",
   "allKilled": true
 }
